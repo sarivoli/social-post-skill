@@ -1,0 +1,4 @@
+{"product":"Demo Tool","color":"teal","slides":[
+ {"lead":"3 habits for","title":"sprints that stay honest.","highlight":"honest.","hero":{"type":"photo","src":"../skill/assets/characters/maya-female-smile-happy-friendly.png"},"composition":"center"},
+ {"lead":"habit 1","title":"Review the board before stand-up.","highlight":"before","hero":{"type":"window","title":"board","lines":["[ok]✓[/ok] 3 done","[acc]![/acc] 2 blocked"]}},
+ {"lead":"last one","title":"Save this for your retro.","highlight":"retro.","hero":{"type":"photo","src":"../skill/assets/characters/dev-male-thumbs-up-wink-approve.png"},"composition":"center"}]}

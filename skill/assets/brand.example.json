@@ -1,0 +1,26 @@
+{
+  "_comment": "Copy to ~/.config/social-post/brand.json (the installer does this) and fill in your details. This file in the skill is only an example; your personal copy never goes into the repo.",
+  "style": "pop",
+  "logo": null,
+  "monogram": "Me",
+  "author": "Your Name",
+  "website": "www.example.com",
+  "handles": {
+    "twitter": "@yourhandle",
+    "linkedin": "Your Name",
+    "youtube": "yourchannel"
+  },
+  "overrides": {},
+  "youtube_footer": "Blog: www.example.com\nX: https://x.com/yourhandle",
+  "script_font_installed": false,
+  "wix": {
+    "site_name": null,
+    "site_id": null,
+    "site_url": null,
+    "author_member_id": null,
+    "author_name": null,
+    "categories": {},
+    "default_category": null
+  },
+  "library": "~/social-posts/library"
+}

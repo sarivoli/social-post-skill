@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+# personal settings never belong in the repo
+skill/assets/brand.json
+brand.json
+!skill/assets/brand.example.json
+*.bak-*
+.DS_Store
+build/
+
+# launch media you supply (voice-over, licensed music, personal logo)
+launch/media/

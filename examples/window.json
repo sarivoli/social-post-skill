@@ -1,0 +1,3 @@
+{"product":"Demo Tool","color":"blue","pill":"Watch the demo","lead":"five repos,","title":"one commit flow.","highlight":"one commit flow.","tag":"Sync, track and report without leaving the editor.","play":true,
+"hero":{"type":"window","title":"terminal","lines":["> tool sync --all","[ok]✓[/ok] web-ui    pulled 3","[ok]✓[/ok] api       pulled 1","[acc]?[/acc] commit 4 repos? [acc]yes[/acc]"]},
+"social":{"composition":"side"},"status":{"composition":"side"}}
