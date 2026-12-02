@@ -5,12 +5,16 @@ Usage:
     python3 render_card.py card.json                 # writes card.html + card.png
     python3 render_card.py card.json --out x.png
     python3 render_card.py card.json --style brutal  # override the house style for a preview
-    python3 render_card.py card.json --all           # thumbnail.png/.jpg (YouTube, pop 16:9),
-                                                     # social.png (X + LinkedIn, 4:5), status.png (WhatsApp, 9:16)
+    python3 render_card.py card.json --all           # thumbnail.png/.jpg (YouTube, pop 16:9, rounded frame),
+                                                     # social.png (X + LinkedIn + blog, 1:1), status.png (WhatsApp, 9:16)
     python3 render_card.py card.json --format social # one format only
-    python3 render_card.py carousel.json --carousel  # slide-NN.png + carousel.pdf (LinkedIn document)
+    python3 render_card.py card.json --thumbnail-options  # every thumbnail style + thumbnail-options.png (picker)
+    python3 render_card.py card.json --all --thumbnail-style behind   # render the style the user picked
+    python3 render_card.py --list-thumbnail-styles   # the styles offered in the picker, as JSON
+    python3 render_card.py carousel.json --carousel  # slide-NN.png (1:1) + carousel.pdf (LinkedIn document)
 
-One poster serves X, LinkedIn and the YouTube thumbnail (16:9).
+Sizes are fixed per platform: X, LinkedIn and blog 1:1 (1080x1080); YouTube
+thumbnail 16:9 (1280x720) with the artwork inset in a rounded-corner frame.
 The house style comes from the brand config ("style"; see sp_config.py); see
 ../references/card-design.md for the spec and the styles.
 """
@@ -331,6 +335,7 @@ footer .h small{font:700 10px 'Inter',sans-serif;letter-spacing:1.5px;text-trans
 .comp-left .hero{right:auto;left:10px}
 .comp-left .disc{right:auto;left:-170px}
 .comp-left .slash{right:auto;left:520px}
+.comp-left.has-photo footer{left:auto;right:52px}
 .comp-behind .disc,.comp-center .disc{right:auto;left:50%;transform:translateX(-50%);top:60px;width:720px;height:720px}
 .comp-behind .hero,.comp-center .hero{right:auto;left:50%;transform:translateX(-50%);width:560px;height:600px}
 .bigword{position:absolute;left:0;right:0;top:118px;text-align:center;z-index:1;white-space:nowrap;
@@ -420,7 +425,7 @@ def build_pop_html(spec, base, brand):
 </body></html>"""
 
 
-# ---------------------------------------------------------------- SOCIAL (X / LinkedIn 4:5, WhatsApp status 9:16)
+# ---------------------------------------------------------------- SOCIAL (X / LinkedIn / blog 1:1, WhatsApp status 9:16)
 SOCIAL_INK = {"red": "#E5243B", "yellow": "#C77700", "orange": "#F25C05", "magenta": "#D81B60", "blue": "#1B4DFF", "teal": "#00897B"}
 
 SOCIAL_CSS = """
@@ -485,11 +490,24 @@ footer{position:absolute;left:0;right:0;bottom:0;height:var(--band);background:#
 footer .site{font-weight:800;font-size:22px;margin-right:auto;padding-top:6px}
 footer .h{display:flex;flex-direction:column;line-height:1.2}
 footer .h small{font:700 12px 'Inter',sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--acc2)}
+/* 1:1 (X, LinkedIn, blog): tighter type so the headline block and the hero share the square */
+.f-social .text{top:calc(var(--top) + 84px)}
+.f-social .lead{font-size:28px}
+.f-social h1{margin-top:6px}
+.f-social .script{margin-top:22px;font-size:calc(var(--ss) * .8)}
+.f-social .bar{margin-top:14px;font-size:24px;padding:11px 20px 12px}
+.f-social .chip{padding:12px 16px 11px;min-width:130px}
+.f-social .chip .v{font-size:38px}
+.f-social .chip .l{font-size:14px;max-width:170px}
+.f-social.comp-behind .bigword{bottom:calc(var(--band) + var(--hh) * .40)}
+.f-social.has-window .hero{height:calc(var(--hh) + 40px)}
+.f-social .win pre{font-size:19px}
+.f-social .play{bottom:calc(var(--band) + var(--hh) * .30);width:100px;height:100px}
 """
 
 FORMATS = {
     "thumbnail": {"w": 1280, "h": 720},
-    "social": {"w": 1080, "h": 1350, "top": 56, "band": 96, "hh": 640},
+    "social": {"w": 1080, "h": 1080, "top": 48, "band": 90, "hh": 540},
     "status": {"w": 1080, "h": 1920, "top": 150, "band": 230, "hh": 900},
 }
 
@@ -505,6 +523,8 @@ def build_social_html(spec, base, brand, fmt):
     ts = 150 if n <= 14 else 128 if n <= 22 else 108 if n <= 32 else 92
     if fmt == "status":
         ts = int(ts * 1.08)
+    elif fmt == "social":
+        ts = int(ts * 0.78)
     comp = spec.get("composition") or "center"
     hero = spec.get("hero") or {}
     has_script_font = bool(brand.get("script_font_installed"))
@@ -629,7 +649,7 @@ text-transform:uppercase;color:var(--acc)}</style>"""
 
 
 def render_carousel(spec, base, outdir):
-    """LinkedIn document carousel: one 1080x1350 social-style slide per entry, plus a PDF."""
+    """LinkedIn document carousel: one 1080x1080 (1:1) social-style slide per entry, plus a PDF."""
     from PIL import Image
     slides = spec.get("slides") or []
     if not slides:
@@ -643,7 +663,8 @@ def render_carousel(spec, base, outdir):
         html_ = build_social_html(sp, base, load_brand(sp), "social")
         extra = f'<div class="pg">{i}/{len(slides)}</div>' + ('<div class="swipe">Swipe</div>' if i == 1 else "")
         html_ = html_.replace("</head>", COUNTER_CSS + "</head>").replace("</body>", extra + "</body>")
-        pngs.append(shoot(html_, outdir / f"slide-{i:02d}.png", 1080, 1350, 1))
+        dims = FORMATS["social"]
+        pngs.append(shoot(html_, outdir / f"slide-{i:02d}.png", dims["w"], dims["h"], 1))
     imgs = [Image.open(p).convert("RGB") for p in pngs]
     pdf = outdir / "carousel.pdf"
     imgs[0].save(pdf, save_all=True, append_images=imgs[1:], resolution=144)
@@ -652,38 +673,167 @@ def render_carousel(spec, base, outdir):
     print(pdf)
 
 
+# ---------------------------------------------------------------- YouTube thumbnail: styles and rounded frame
+# The styles offered in the picker before a YouTube thumbnail is rendered (SKILL.md step 3).
+THUMB_STYLES = {
+    "side":   {"label": "Side", "about": "Headline left, character right, chips under the title. The everyday default."},
+    "left":   {"label": "Left", "about": "Mirror of Side: character left, headline right. Use after a Side post."},
+    "behind": {"label": "Behind", "about": "One huge word or version behind the character (big_word, else the title). Releases, milestones."},
+    "center": {"label": "Center", "about": "Character in the middle, headline across the top. Celebrations, character-led messages."},
+    "window": {"label": "Window", "about": "An app or terminal window with real commands as the hero. Demos, tutorials."},
+    "number": {"label": "Number", "about": "One giant number as the hero (number key). A stat or result carries the post."},
+}
+
+FRAME_DEFAULT = {"inset": 28, "radius": 44, "color": "#111111"}
+
+
+def apply_thumb_style(spec, name):
+    """Return the thumbnail spec rendered in one of THUMB_STYLES."""
+    if name not in THUMB_STYLES:
+        sys.exit(f"unknown thumbnail style {name!r}; choose one of: {', '.join(THUMB_STYLES)}")
+    s = dict(spec)
+    if name in ("side", "left", "behind", "center"):
+        s["composition"] = name
+        hero = s.get("hero") or {}
+        if name == "left" and hero.get("type") == "photo":
+            s["hero"] = dict(hero, flip=not hero.get("flip"))  # face the headline
+        if name == "behind":
+            s.setdefault("big_word", s.get("title", ""))
+    elif name == "window":
+        win = s.get("window") or (s.get("hero") if (s.get("hero") or {}).get("type") == "window" else None)
+        if not win or not win.get("lines"):
+            return None
+        s["hero"] = dict(win, type="window")
+        s["composition"] = "side"
+    elif name == "number":
+        num = s.get("number") or ((s.get("hero") or {}).get("text") if (s.get("hero") or {}).get("type") == "number" else None)
+        if not num:
+            return None
+        s["hero"] = {"type": "number", "text": str(num)}
+        s["composition"] = "side"
+    return s
+
+
+def thumb_spec(spec, style=None):
+    """Thumbnail spec: per-format overrides, then the chosen style (CLI > spec["thumbnail_style"])."""
+    sp = merged(spec, "thumbnail")
+    name = style or sp.get("thumbnail_style")
+    if name:
+        styled = apply_thumb_style(sp, name)
+        if styled is None:
+            sys.exit(f"thumbnail style {name!r} needs a '{name}' key in card.json "
+                     + ("(window: {title, lines})" if name == "window" else "(number: \"100K\")"))
+        sp = styled
+    return sp
+
+
+def frame_thumbnail(png, spec, brand):
+    """16:9 YouTube thumbnail with the artwork inset in a rounded-corner frame (never edge to edge).
+
+    `frame` in card.json (or `thumbnail_frame` in brand.json): {"inset": px, "radius": px, "color": "#hex"}
+    at 1280x720; false turns the frame off. The artwork is scaled to cover the inner 16:9-ish box."""
+    from PIL import Image, ImageDraw
+    cfg = spec.get("frame", brand.get("thumbnail_frame"))
+    if cfg is False:
+        im = Image.open(png).convert("RGB").resize((1280, 720), Image.LANCZOS)
+        im.save(png)
+        return png
+    f = dict(FRAME_DEFAULT, **(cfg if isinstance(cfg, dict) else {}))
+    art = Image.open(png).convert("RGB")
+    k = art.width / 1280  # 1 at the default 1x render; scales the frame if rendered larger
+    W2, H2, ins, rad = int(1280 * k), int(720 * k), int(f["inset"] * k), int(f["radius"] * k)
+    iw, ih = W2 - 2 * ins, H2 - 2 * ins
+    sc = max(iw / art.width, ih / art.height)
+    art = art.resize((round(art.width * sc), round(art.height * sc)), Image.LANCZOS)
+    x0, y0 = (art.width - iw) // 2, (art.height - ih) // 2
+    art = art.crop((x0, y0, x0 + iw, y0 + ih))
+    mask = Image.new("L", (iw, ih), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, iw - 1, ih - 1), radius=rad, fill=255)
+    canvas = Image.new("RGB", (W2, H2), f["color"])
+    canvas.paste(art, (ins, ins), mask)
+    canvas.resize((1280, 720), Image.LANCZOS).save(png)
+    return png
+
+
+def render_thumbnail(spec, base, out, style=None):
+    sp = thumb_spec(spec, style)
+    brand = load_brand(sp)
+    png = shoot(build_pop_html(sp, base, brand), out, 1280, 720, 1)
+    frame_thumbnail(png, sp, brand)
+    from PIL import Image  # YouTube wants JPG/PNG under 2 MB at 1280x720
+    Image.open(png).convert("RGB").save(png.with_suffix(".jpg"), quality=92)
+    return png
+
+
+def render_thumbnail_options(spec, base, outdir):
+    """One framed thumbnail per available style plus a labelled contact sheet, for the style picker."""
+    from PIL import Image, ImageDraw, ImageFont
+    od = outdir / "thumbnail-options"
+    od.mkdir(parents=True, exist_ok=True)
+    made = []
+    for name in THUMB_STYLES:
+        if apply_thumb_style(merged(spec, "thumbnail"), name) is None:
+            print(f"skipped {name}: add a '{name}' key to card.json to offer it", file=sys.stderr)
+            continue
+        made.append((name, render_thumbnail(spec, base, od / f"{name}.png", name)))
+    cols, tw, th, lab, gap = 2, 640, 360, 44, 24
+    rows = (len(made) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * tw + (cols + 1) * gap, rows * (th + lab) + (rows + 1) * gap), "white")
+    d = ImageDraw.Draw(sheet)
+    try:
+        font = ImageFont.truetype("DejaVuSans-Bold.ttf", 26)
+    except OSError:
+        font = ImageFont.load_default()
+    for i, (name, p) in enumerate(made):
+        x, y = gap + (i % cols) * (tw + gap), gap + (i // cols) * (th + lab + gap)
+        d.text((x + 4, y + 6), f"{i + 1}. {THUMB_STYLES[name]['label']}", fill="#111111", font=font)
+        sheet.paste(Image.open(p).convert("RGB").resize((tw, th), Image.LANCZOS), (x, y + lab))
+    sheet_path = outdir / "thumbnail-options.png"
+    sheet.save(sheet_path)
+    for name, p in made:
+        print(f"{name}\t{p.with_suffix('.jpg')}")
+    print(sheet_path)
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     args = sys.argv[1:]
+    if "--list-thumbnail-styles" in args:
+        print(json.dumps(THUMB_STYLES, indent=2))
+        return
     spec_path = Path(args[0]).resolve()
     spec = json.loads(spec_path.read_text())
     base = spec_path.parent
     style = args[args.index("--style") + 1] if "--style" in args else None
     fmt = args[args.index("--format") + 1] if "--format" in args else None
+    tstyle = args[args.index("--thumbnail-style") + 1] if "--thumbnail-style" in args else None
+    if tstyle and tstyle not in THUMB_STYLES:
+        sys.exit(f"unknown thumbnail style {tstyle!r}; choose one of: {', '.join(THUMB_STYLES)}")
+    if "--thumbnail-options" in args:
+        outdir = Path(args[args.index("--outdir") + 1]).resolve() if "--outdir" in args else base
+        outdir.mkdir(parents=True, exist_ok=True)
+        render_thumbnail_options(spec, base, outdir)
+        return
     if fmt is None and "--all" not in args and "--carousel" not in args:
         out = Path(args[args.index("--out") + 1]).resolve() if "--out" in args else spec_path.with_suffix(".png")
         print(shoot(build_html(spec, base, style), out, W, H, 2))
         return
     if "--carousel" in args:
-        render_carousel(spec, base, Path(args[args.index("--outdir") + 1]).resolve() if "--outdir" in args else base)
+        outdir = Path(args[args.index("--outdir") + 1]).resolve() if "--outdir" in args else base
+        outdir.mkdir(parents=True, exist_ok=True)
+        render_carousel(spec, base, outdir)
         return
     fmts = ["thumbnail", "social", "status"] if ("--all" in args or fmt == "all") else [fmt]
     outdir = Path(args[args.index("--outdir") + 1]).resolve() if "--outdir" in args else base
-    brand = load_brand(spec)
+    outdir.mkdir(parents=True, exist_ok=True)
     for f in fmts:
-        sp = merged(spec, f)
         if f == "thumbnail":
-            html_ = build_pop_html(sp, base, load_brand(sp))
-        else:
-            html_ = build_social_html(sp, base, load_brand(sp), f)
+            print(render_thumbnail(spec, base, outdir / "thumbnail.png", tstyle))
+            continue
+        sp = merged(spec, f)
         dims = FORMATS[f]
-        out = shoot(html_, outdir / f"{f}.png", dims["w"], dims["h"], 1)
-        if f == "thumbnail":  # YouTube wants JPG/PNG under 2 MB at 1280x720
-            from PIL import Image
-            Image.open(out).convert("RGB").save(out.with_suffix(".jpg"), quality=92)
-        print(out)
-
+        print(shoot(build_social_html(sp, base, load_brand(sp), f), outdir / f"{f}.png", dims["w"], dims["h"], 1))
 
 if __name__ == "__main__":
     main()

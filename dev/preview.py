@@ -6,7 +6,7 @@ contact sheet to eyeball after a design change.
     python3 dev/preview.py --example  # uses the example config (what other users see)
 
 Output: build/preview/<example>/... and build/preview/sheet.png (git-ignored).
-The last row is three stills from examples/animation.json (animate.py; needs Playwright).
+Then the YouTube thumbnail style options (the picker) and three stills from examples/animation.json (animate.py; needs Playwright).
 """
 import os
 import subprocess
@@ -35,6 +35,12 @@ def main():
     subprocess.run([sys.executable, str(RENDER), str(REPO / "examples" / "carousel.json"), "--carousel", "--outdir", str(cd)],
                    check=True, env=env, capture_output=True)
     rows.append(sorted(cd.glob("slide-*.png")))
+    td = OUT / "thumbnail-styles"
+    td.mkdir(exist_ok=True)
+    subprocess.run([sys.executable, str(RENDER), str(REPO / "examples" / "side.json"), "--thumbnail-options", "--outdir", str(td)],
+                   check=True, env=env, capture_output=True)
+    opts = sorted((td / "thumbnail-options").glob("*.png"))
+    rows += [opts[i:i + 3] for i in range(0, len(opts), 3)]
     ad = OUT / "animation"
     ad.mkdir(exist_ok=True)
     stills = []

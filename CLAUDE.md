@@ -18,7 +18,8 @@ session on this machine. Others get changes with `git pull`.
 - `skill/assets/` - `brand.example.json` and the starter characters.
 - `examples/` - card specs and post samples used by the tests and the preview.
 - `tests/` - `python3 -m unittest discover -s tests -v`.
-- `dev/preview.py` - renders every example into `build/preview/sheet.png`.
+- `dev/preview.py` - renders every example into `build/preview/sheet.png`,
+  including a row of the thumbnail style options.
 - `launch/` - the skill's own launch kit (poster, trailer scenes, post copy);
   `python3 launch/build_launch.py` renders it into `build/launch/`.
 
@@ -35,10 +36,20 @@ session on this machine. Others get changes with `git pull`.
    the test list in `tests/test_skill.py`.
 4. A new poster layout or format: add an example card in `examples/` and make
    the preview render it.
-5. The skill must never publish: keep "drafts only" in SKILL.md hard rules and
+5. **Platform sizes are fixed**: X, LinkedIn (posts and carousel slides) and
+   the blog cover are 1:1 (`social.png`, 1080x1080); the YouTube thumbnail is
+   16:9 (1280x720) with the artwork inset in a rounded-corner frame; WhatsApp
+   status is 9:16. Do not reintroduce 4:5 or edge-to-edge thumbnails; the
+   `Render` tests check these sizes and the frame.
+6. **The user picks the YouTube thumbnail style.** SKILL.md step 3a renders
+   `--thumbnail-options` and asks with a choice card (AskUserQuestion) before
+   the final render. A new thumbnail style goes into `THUMB_STYLES` in
+   `render_card.py`, the table in `references/card-design.md`, and an example
+   key so the preview shows it.
+7. The skill must never publish: keep "drafts only" in SKILL.md hard rules and
    in every channel payload in `references/channels.md`.
-6. Keep `SKILL.md` lean: detail goes into a reference file that SKILL.md points to.
-7. Commit with Conventional Commits (`feat:`, `fix:`, `docs:`), push a branch,
+8. Keep `SKILL.md` lean: detail goes into a reference file that SKILL.md points to.
+9. Commit with Conventional Commits (`feat:`, `fix:`, `docs:`), push a branch,
    open a PR. Development happens in the private `social-post-skill-dev` repo;
    users pull the public `social-post-skill`, which only receives releases
    (see `docs/RELEASING.md`, not published).

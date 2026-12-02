@@ -108,7 +108,7 @@ class Render(TempHome):
             out.mkdir()
             r = run("render_card.py", EXAMPLES / f"{name}.json", "--all", "--outdir", out, env=self.env)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            for f, size in (("thumbnail.png", (1280, 720)), ("social.png", (1080, 1350)), ("status.png", (1080, 1920))):
+            for f, size in (("thumbnail.png", (1280, 720)), ("social.png", (1080, 1080)), ("status.png", (1080, 1920))):
                 with Image.open(out / f) as im:
                     self.assertEqual(im.size, size, f"{name}/{f}")
             self.assertTrue((out / "thumbnail.jpg").exists())
@@ -119,7 +119,69 @@ class Render(TempHome):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         pdf = (self.tmp / "carousel.pdf").read_bytes()
         self.assertEqual(len(re.findall(rb"/Type\s*/Page(?!s)", pdf)), 3)
-        self.assertEqual(len(list(self.tmp.glob("slide-*.png"))), 3)
+        slides = sorted(self.tmp.glob("slide-*.png"))
+        self.assertEqual(len(slides), 3)
+        from PIL import Image
+        with Image.open(slides[0]) as im:
+            self.assertEqual(im.size, (1080, 1080), "LinkedIn carousel slides are 1:1")
+
+    def test_thumbnail_has_rounded_frame(self):
+        from PIL import Image
+        r = run("render_card.py", EXAMPLES / "side.json", "--format", "thumbnail", "--outdir", self.tmp, env=self.env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with Image.open(self.tmp / "thumbnail.png") as im:
+            im = im.convert("RGB")
+            self.assertEqual(im.size, (1280, 720))
+            frame = (0x11, 0x11, 0x11)
+            for xy in ((0, 0), (1279, 719), (640, 5), (5, 360), (30, 30), (1249, 689)):
+                self.assertTrue(all(abs(a - b) < 12 for a, b in zip(im.getpixel(xy), frame)), f"{xy} should be frame, not artwork")
+            self.assertFalse(all(abs(a - b) < 12 for a, b in zip(im.getpixel((640, 40)), frame)), "artwork starts inside the border")
+
+    def test_thumbnail_frame_can_be_turned_off(self):
+        from PIL import Image
+        spec = json.loads((EXAMPLES / "side.json").read_text())
+        spec["frame"] = False
+        p = self.tmp / "card.json"
+        p.write_text(json.dumps(spec).replace("../skill", str(SKILL)))
+        r = run("render_card.py", p, "--format", "thumbnail", "--outdir", self.tmp, env=self.env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with Image.open(self.tmp / "thumbnail.png") as im:
+            self.assertNotEqual(im.convert("RGB").getpixel((0, 0)), (0x11, 0x11, 0x11))
+
+    def test_thumbnail_style_options_for_the_picker(self):
+        r = run("render_card.py", EXAMPLES / "side.json", "--thumbnail-options", "--outdir", self.tmp, env=self.env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        made = {p.stem for p in (self.tmp / "thumbnail-options").glob("*.jpg")}
+        self.assertEqual(made, {"side", "left", "behind", "center", "window"}, "number needs a number key; side.json has none")
+        self.assertTrue((self.tmp / "thumbnail-options.png").exists())
+        self.assertIn("skipped number", r.stderr)
+
+    def test_thumbnail_style_is_applied_and_validated(self):
+        out = self.tmp / "behind"
+        r = run("render_card.py", EXAMPLES / "side.json", "--format", "thumbnail", "--thumbnail-style", "behind",
+                "--outdir", out, env=self.env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn('class="bigword"', (out / "thumbnail.html").read_text())
+        r = run("render_card.py", EXAMPLES / "side.json", "--all", "--thumbnail-style", "nope", "--outdir", self.tmp, env=self.env)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("unknown thumbnail style", r.stdout + r.stderr)
+
+
+class ThumbnailStyles(unittest.TestCase):
+    def test_every_style_is_documented(self):
+        r = run("render_card.py", "--list-thumbnail-styles")
+        styles = json.loads(r.stdout)
+        self.assertEqual(set(styles), {"side", "left", "behind", "center", "window", "number"})
+        doc = (SKILL / "references" / "card-design.md").read_text()
+        for name, info in styles.items():
+            self.assertIn(f"| `{name}` |", doc, f"{name} missing from the card-design.md thumbnail table")
+            self.assertTrue(info["label"] and info["about"])
+
+    def test_skill_asks_for_the_thumbnail_style(self):
+        text = (SKILL / "SKILL.md").read_text()
+        self.assertIn("--thumbnail-options", text)
+        self.assertIn("AskUserQuestion", text)
+        self.assertIn("1:1", text)
 
 
 def has_module(name):

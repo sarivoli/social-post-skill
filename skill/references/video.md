@@ -89,7 +89,8 @@ Three hooks hit together in the first second:
 Long-form rules: change the picture every 3-6 s (cut, zoom, overlay, character
 cutaway); chapters in the description (00:00 first, at least 3, each 10 s+);
 end screen in the last 5-20 s; the custom thumbnail is `thumbnail.jpg` from the
-poster set, with the same hook as the title.
+poster set (16:9, rounded frame, style chosen by the user), with the same hook
+as the title.
 
 ## Script deliverable (`script.md`)
 

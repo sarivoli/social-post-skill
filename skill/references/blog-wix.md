@@ -30,7 +30,7 @@ API allows.
 ## Steps
 
 1. **Author:** `wix.author_member_id` from the brand config. Never create members.
-2. **Cover image:** upload `card.png` with `UploadImageToWixSite` (base64 of the
+2. **Cover image:** upload `social.png` (1:1) with `UploadImageToWixSite` (base64 of the
    whole file, `siteId` from brand.json). Use the returned media id (without the
    `wix:image://v1/` prefix).
 3. **Body:** convert the article to Ricos JSON: `HEADING` (headingData.level 2/3),

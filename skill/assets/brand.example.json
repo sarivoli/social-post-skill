@@ -13,6 +13,7 @@
   "overrides": {},
   "youtube_footer": "Blog: www.example.com\nX: https://x.com/yourhandle",
   "script_font_installed": false,
+  "thumbnail_frame": {"inset": 28, "radius": 44, "color": "#111111"},
   "wix": {
     "site_name": null,
     "site_id": null,

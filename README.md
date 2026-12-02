@@ -68,9 +68,13 @@ is ever published, scheduled or queued by the skill.**
 - **Sounds like you**: proven hook formulas filled with real facts from your
   project, never invented numbers. Each post uses a hook family the last one
   did not.
-- **Three posters, no designer**: a YouTube thumbnail (16:9), an X/LinkedIn
-  image (4:5) and a WhatsApp status (9:16) from one `card.json`, in four house
-  styles and four compositions.
+- **Three posters, no designer**: a square (1:1) image for X, LinkedIn and the
+  blog, a WhatsApp status (9:16) and a YouTube thumbnail (16:9, inset in a
+  rounded-corner frame) from one `card.json`, in four house styles and four
+  compositions.
+- **You pick the thumbnail style**: before the YouTube thumbnail is made, the
+  skill renders it in every style with your real copy and asks you to choose
+  on a selectable card.
 - **LinkedIn carousels**: swipeable slides plus the PDF document, built from
   proven frameworks (checklists, how-tos, before/after).
 - **Shorts and 1-3 minute videos**: a time / visual / voice-over / on-screen
@@ -106,7 +110,7 @@ is ever published, scheduled or queued by the skill.**
 | 0. Strategy | Assigns a content pillar and picks the format (single post, ship post, carousel, video, repurpose) | pillar + format |
 | 1. Gather context | Reads the README, changelog, package metadata, git log and past posts; finds the product logo | audience, one thing to remember, proof |
 | 2. Write | X thread, LinkedIn post, YouTube metadata, blog and script; runs the AI-tell checker until `OK` | `posts.json` |
-| 3. Posters | Renders thumbnail, social and status images (or carousel slides + PDF), then checks every one | `thumbnail.png`, `social.png`, `status.png` |
+| 3. Posters | Renders the 1:1 social and 9:16 status images (or 1:1 carousel slides + PDF); for YouTube, shows every thumbnail style and **asks you to pick one**, then renders the framed 16:9 thumbnail | `social.png`, `status.png`, `thumbnail.jpg` |
 | 4. Video | Script table for a Short (9:16) and/or 1-3 minute video (16:9), **approved by you**, then an animated comic render | `script.md`, `.mp4` |
 | 5. Blog | Long-form article on Wix as an unpublished draft | Wix draft post |
 | 6. Drafts | Hosts media and creates Buffer drafts for X, LinkedIn and YouTube | Buffer drafts |
@@ -214,7 +218,9 @@ The scripts can also be run on their own:
 
 ```bash
 cd ~/.claude/skills/social-post/scripts
-python3 render_card.py card.json --all             # thumbnail, social and status posters
+python3 render_card.py card.json --all             # social (1:1), status (9:16), thumbnail (16:9, framed)
+python3 render_card.py card.json --thumbnail-options   # every thumbnail style + a sheet to choose from
+python3 render_card.py card.json --all --thumbnail-style behind   # render the chosen style
 python3 render_card.py card.json --style brutal    # preview another style
 python3 render_card.py carousel.json --carousel    # slide-NN.png + carousel.pdf
 python3 animate.py trailer.json --out trailer.mp4  # animated comic video (16:9)
@@ -233,9 +239,13 @@ Every post gets three posters from one `card.json`:
 
 | Format | Size | Where |
 |--------|------|-------|
-| `thumbnail` | 16:9 | YouTube thumbnail |
-| `social` | 4:5 | X and LinkedIn image |
-| `status` | 9:16 | WhatsApp status |
+| `social` | 1:1 (1080x1080) | X, LinkedIn (posts and carousel slides), blog cover |
+| `status` | 9:16 (1080x1920) | WhatsApp status |
+| `thumbnail` | 16:9 (1280x720), rounded-corner frame | YouTube thumbnail |
+
+The YouTube thumbnail style (`side`, `left`, `behind`, `center`, `window`,
+`number`) is chosen by you from a sheet of previews each time; the frame is
+set with `frame` in `card.json` or `thumbnail_frame` in your brand config.
 
 | Composition | Use when |
 |-------------|----------|
@@ -265,7 +275,7 @@ keys: [skill/references/animation.md](skill/references/animation.md).
 
 | Tool | Used for |
 |------|----------|
-| `skill/scripts/render_card.py` | Posters in 16:9, 4:5 and 9:16, carousels |
+| `skill/scripts/render_card.py` | Posters in 1:1, 9:16 and framed 16:9, thumbnail style options, carousels |
 | `skill/scripts/animate.py` | Animated comic videos with voice-over, music and logo |
 | `skill/scripts/cut_sheet.py` | Character sheets into transparent poses |
 | [canvas-design](https://github.com/anthropics/skills/tree/main/skills/canvas-design) skill | One-off poster art |
