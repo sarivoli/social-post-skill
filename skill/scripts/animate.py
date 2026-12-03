@@ -5,6 +5,10 @@
     python3 animate.py trailer.json --size 9:16 --out short.mp4  # same scenes, vertical
     python3 animate.py trailer.json --still 4.2 --out frame.png  # one frame, for checking
     python3 animate.py trailer.json --no-music
+    python3 animate.py trailer.json --sizes 16:9,9:16,1:1 --out trailer.mp4   # trailer-16x9.mp4, -9x16, -1x1
+    python3 animate.py trailer.json --teaser --size 9:16 --out teaser.mp4     # only scenes marked "teaser": true
+    python3 animate.py trailer.json --srt trailer.srt                         # subtitles from bubbles (no render)
+    python3 animate.py trailer.json --contact-sheet --out sheet.png           # one still per scene, for review
 
 Audio: scenes may carry a voice-over file ("vo"; the scene stretches to fit the
 line), and "music_file" replaces the generated bed; it loops, sits at
@@ -28,6 +32,7 @@ import base64
 import html
 import json
 import math
+import re
 import mimetypes
 import shutil
 import subprocess
@@ -340,6 +345,84 @@ def scene_starts(spec):
     return out, t
 
 
+def teaser_spec(spec):
+    """The short cut: scenes marked "teaser": true, else the first two and the last scene."""
+    marked = [sc for sc in spec["scenes"] if sc.get("teaser")]
+    if not marked:
+        sc = spec["scenes"]
+        marked = sc[:2] + sc[-1:] if len(sc) > 3 else list(sc)
+    return dict(spec, scenes=marked)
+
+
+def plain(text):
+    """Bubble/caption text without *emphasis* marks or {icon} tokens."""
+    text = re.sub(r"\{(x|linkedin|youtube)\}\s*", "", str(text or ""))
+    return " ".join(text.replace("*", "").split())
+
+
+def subtitles(spec):
+    """(start, end, text) cues: each scene's spoken line (vo_text), else its bubble, else its caption.
+    The text keeps *emphasis* marks so captions can colour the key word; strip with plain()."""
+    starts, _ = scene_starts(spec)
+    cues = []
+    for st, sc in zip(starts, spec["scenes"]):
+        end = st + float(sc.get("dur", 3))
+        if sc.get("vo_text"):
+            text, at = sc["vo_text"], float(sc.get("vo_at", 0.35))
+        elif sc.get("bubble"):
+            text, at = sc["bubble"].get("text", ""), float(sc["bubble"].get("at", 0.45))
+        elif sc.get("caption"):
+            cap = sc["caption"]
+            text = cap.get("text", "") if isinstance(cap, dict) else cap
+            hl = cap.get("hl") if isinstance(cap, dict) else None
+            text = text.replace("\n", " ")
+            if hl and hl in text and "*" not in text:
+                text = text.replace(hl, f"*{hl}*", 1)
+            at = 0.2
+        else:
+            continue
+        text = re.sub(r"\{(x|linkedin|youtube)\}\s*", "", text).strip()
+        if text:
+            cues.append((round(st + at, 3), round(end - 0.05, 3), text))
+    return cues
+
+
+def srt_time(s):
+    ms = int(round(s * 1000))
+    return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+
+def write_srt(cues, path):
+    lines = []
+    for i, (a, b, text) in enumerate(cues, 1):
+        lines += [str(i), f"{srt_time(a)} --> {srt_time(b)}", plain(text), ""]
+    Path(path).write_text("\n".join(lines))
+    return path
+
+
+def contact_sheet(stills, labels, out, cols=None):
+    """Lay scene stills out in a labelled grid (scene number, time, caption) for the review card."""
+    from PIL import Image, ImageDraw, ImageFont
+    ims = [Image.open(s).convert("RGB") for s in stills]
+    w = 480 if ims[0].width >= ims[0].height else 270
+    h = int(ims[0].height * w / ims[0].width)
+    cols = min(cols or (3 if w == 480 else 5), len(ims))
+    rows = (len(ims) + cols - 1) // cols
+    pad, lab = 16, 44
+    sheet = Image.new("RGB", (cols * (w + pad) + pad, rows * (h + lab + pad) + pad), "white")
+    dr = ImageDraw.Draw(sheet)
+    try:
+        font = ImageFont.truetype("DejaVuSans-Bold.ttf", 18)
+    except OSError:
+        font = ImageFont.load_default()
+    for i, (im, label) in enumerate(zip(ims, labels)):
+        x, y = pad + (i % cols) * (w + pad), pad + (i // cols) * (h + lab + pad)
+        sheet.paste(im.resize((w, h)), (x, y))
+        dr.text((x, y + h + 8), label[:48], fill="#151515", font=font)
+    sheet.save(out)
+    return out
+
+
 def media_seconds(path):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(path)],
                        capture_output=True, text=True)
@@ -506,6 +589,8 @@ def render(spec, base, out, size=None, fps=None, music=True, still=None, keep_ht
     page, total, events = build_html(spec, base, W, H, cfg)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    if still is None and spec.get("_srt"):
+        write_srt(subtitles(spec), out.with_suffix(".srt"))
     if keep_html:
         out.with_suffix(".html").write_text(page)
     try:
@@ -526,6 +611,12 @@ def render(spec, base, out, size=None, fps=None, music=True, still=None, keep_ht
         pg.goto(hp.as_uri())
         pg.evaluate("document.fonts.ready")
         pg.wait_for_timeout(200)
+        if isinstance(still, list):  # [(seconds, path), ...]
+            for sec, path in still:
+                pg.evaluate(f"seek({float(sec)})")
+                pg.screenshot(path=str(path))
+            b.close()
+            return out, total
         if still is not None:
             pg.evaluate(f"seek({float(still)})")
             pg.screenshot(path=str(out))
@@ -581,9 +672,44 @@ def main():
     ap.add_argument("--no-music", action="store_true")
     ap.add_argument("--still", type=float, default=None, help="render one frame at this second to a PNG")
     ap.add_argument("--html", action="store_true", help="also write the animation HTML next to the output")
+    ap.add_argument("--sizes", default=None, help="comma list, e.g. 16:9,9:16,1:1: one video per size (<out>-16x9.mp4 ...)")
+    ap.add_argument("--teaser", action="store_true", help='only the scenes marked "teaser": true (else first two + last)')
+    ap.add_argument("--srt", nargs="?", const="", default=None,
+                    help="write subtitles: alone, to the given path without rendering; with a render, next to each video")
+    ap.add_argument("--contact-sheet", action="store_true", help="one still per scene in a labelled sheet (PNG)")
     a = ap.parse_args()
     sp = Path(a.spec).resolve()
     spec = json.loads(sp.read_text())
+    if a.teaser:
+        spec = teaser_spec(spec)
+    if a.srt:  # a path: subtitles only, no render
+        fit_voiceover(spec, sp.parent)
+        print(write_srt(subtitles(spec), a.srt))
+        return
+    if a.srt == "":
+        spec["_srt"] = True
+    if a.contact_sheet:
+        fit_voiceover(spec, sp.parent)
+        out = Path(a.out or sp.with_name(sp.stem + "-sheet.png"))
+        starts, _ = scene_starts(spec)
+        with tempfile.TemporaryDirectory() as tmp:
+            shots, labels = [], []
+            for i, (st, sc) in enumerate(zip(starts, spec["scenes"]), 1):
+                at = st + min(1.5, float(sc.get("dur", 3)) * 0.6)
+                shots.append((at, Path(tmp) / f"s{i:02d}.png"))
+                cap = sc.get("caption") or {}
+                labels.append(f"{i}  {st:.1f}s  {plain(cap.get('text') if isinstance(cap, dict) else cap)}")
+            render(json.loads(json.dumps(spec)), sp.parent, out, a.size, a.fps, False, shots)
+            contact_sheet([s for _, s in shots], labels, out)
+        print(out)
+        return
+    if a.sizes:
+        base_out = Path(a.out or sp.with_suffix(".mp4"))
+        for size in [s.strip() for s in a.sizes.split(",") if s.strip()]:
+            o = base_out.with_name(f"{base_out.stem}-{size.replace(':', 'x')}{base_out.suffix}")
+            o, total = render(json.loads(json.dumps(spec)), sp.parent, o, size, a.fps, not a.no_music, None, a.html)
+            print(f"{o}  ({total:.1f}s)")
+        return
     out = a.out or str(sp.with_suffix(".png" if a.still is not None else ".mp4"))
     o, total = render(spec, sp.parent, out, a.size, a.fps, not a.no_music, a.still, a.html)
     print(f"{o}  ({total:.1f}s)")

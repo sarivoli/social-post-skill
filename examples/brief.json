@@ -1,0 +1,4 @@
+{"topic": "Demo Tool v2 release", "channels": ["x", "linkedin", "instagram", "youtube", "blog"],
+ "poster_style": "comic", "hero": "maya",
+ "video": {"platforms": ["youtube", "instagram", "tiktok"], "length": "2min", "format": "explainer", "sound": "voice"},
+ "goal": "clicks", "tone": "casual", "link": "https://example.com/demo-tool", "notes": "mention the new sync command"}

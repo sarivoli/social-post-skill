@@ -89,7 +89,8 @@ Three hooks hit together in the first second:
 Long-form rules: change the picture every 3-6 s (cut, zoom, overlay, character
 cutaway); chapters in the description (00:00 first, at least 3, each 10 s+);
 end screen in the last 5-20 s; the custom thumbnail is `thumbnail.jpg` from the
-poster set, with the same hook as the title.
+poster set (16:9, rounded frame, style chosen by the user), with the same hook
+as the title.
 
 ## Script deliverable (`script.md`)
 
@@ -116,8 +117,8 @@ Most social video is watched without sound, and captions keep people watching.
 
 ## Branding in every video
 
-- Creator logo as a small corner bug the whole time (see SKILL.md step 4 for the
-  ffmpeg overlay), product logo on the first product shot.
+- Creator logo as a small corner bug the whole time (`video_tools.py brand`),
+  product logo on the first product shot.
 - House characters for reactions and cutaways (cut-outs from
   `~/social-posts/library/characters/`, the pose matching the line).
 - Colours from the post's `color` palette for overlays and caption highlights.
@@ -125,15 +126,21 @@ Most social video is watched without sound, and captions keep people watching.
 
 ## Producing the video
 
-- The user records or shares footage: edit, caption and brand it.
+Formats, sizes and the commands are in `video-formats.md`; the choice cards
+for format, sizes, script, sound and cut are in `decisions.md`.
+
+- No footage: an animated comic video (`animation.md`, `scripts/animate.py`),
+  every size rendered natively from one scene list.
+- The user records or shares footage: `scripts/video_tools.py` reframes it,
+  burns the captions and adds the logo bug and end card.
+- A carousel or posters already exist: `video_tools.py slideshow`.
 - The user asks for a style: use the matching video skill (`editor-v1`,
   `vox-director`, `huashu-art-motion`, `anidoodle`, a `mythology-*` skill) with
-  `script.md`, then add the house branding and captions.
-- 16:9 to 9:16 (or back): reframe with Picsart `picsart_media_reframe_video`, or
-  re-lay out the edit; never just letterbox.
-- Transcription for captions and chapters: Picsart `picsart_media_transcribe`.
-- Credits: generation, reframing and some analysis spend the user's credits: say
-  which step costs and get a go-ahead.
+  `script.md`, then add the house branding and captions with `video_tools.py`.
+- Transcription for captions and chapters: Picsart `picsart_media_transcribe`
+  (gives the `.srt` for `video_tools.py captions`).
+- Credits: TTS, transcription, Picsart reframing and any AI generation spend
+  the user's credits: name the cost on the card and get a go-ahead.
 
 ## Metadata for each video
 

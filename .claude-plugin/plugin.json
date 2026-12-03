@@ -1,0 +1,11 @@
+{
+  "name": "social-post",
+  "version": "1.1.0",
+  "description": "Social posts, posters and animated videos for X, LinkedIn, Instagram, YouTube and more, saved as drafts. Includes a prompt hook that reminds Claude to use the skill.",
+  "author": {"name": "sarivoli", "url": "https://github.com/sarivoli"},
+  "homepage": "https://github.com/sarivoli/social-post-skill",
+  "repository": "https://github.com/sarivoli/social-post-skill",
+  "license": "MIT",
+  "keywords": ["social media", "linkedin", "x", "youtube", "video", "posters", "carousel"],
+  "skills": ["./skill"]
+}

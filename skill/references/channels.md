@@ -6,7 +6,7 @@ Image URLs and video URLs must be public direct links (see SKILL.md step 5).
 ## X (Twitter)
 
 - 280 characters per tweet; any URL counts as 23. Up to 4 images or 1 video
-  per tweet. Put the card on tweet 1.
+  per tweet. Put the card on tweet 1: always the 1:1 `social.png`.
 - Thread: 3-6 tweets. Tweet 1 = hook + why it matters. Middle = specifics.
   Last = links (repo, docs, blog) + 0-2 hashtags. Links may also appear
   in middle tweets where they are referenced.
@@ -33,7 +33,8 @@ Outer `text` must equal the first thread item's text.
 - Blank line between short paragraphs. Hyphen lists are fine.
 - Every link and reference is written out in the body (never a first comment).
   3-5 hashtags on the last line.
-- One image asset (the card). For a video post, attach the video instead.
+- One image asset: the 1:1 `social.png` (carousel slides are 1:1 too). For a
+  video post, attach the video instead.
 
 ```json
 {
@@ -65,7 +66,9 @@ Fields to produce (all saved in posts.json and posts.md even when no draft is ma
 - **type**: `regularVideo` for landscape or longer than 3 min; `short` for
   vertical/square and 3 min or less.
 - **privacy**: `public` unless the user says otherwise. **madeForKids**: false.
-- **thumbnail**: card.png (user uploads it in YouTube Studio; Buffer cannot set it).
+- **thumbnail**: `thumbnail.jpg`, 1280x720 (16:9) with the rounded frame, in the
+  style the user picked (SKILL.md step 3a). The user uploads it in YouTube
+  Studio; Buffer cannot set it.
 
 ```json
 {

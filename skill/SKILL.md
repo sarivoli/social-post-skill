@@ -1,6 +1,6 @@
 ---
 name: social-post
-description: Create a ready-to-publish content package from any topic, project, release or version - X thread, LinkedIn post or carousel, YouTube Short (9:16) and/or 1-3 minute 16:9 video plan with full metadata, Wix blog article, and three branded posters (YouTube thumbnail, X/LinkedIn 4:5, WhatsApp status 9:16) with the house comic characters - human-sounding copy built on proven hook formulas with no emojis or AI tells, saved as Buffer and Wix DRAFTS that the user publishes by hand. Use whenever the user says "create a post", "make a post", "post about", "announce", "write a LinkedIn/X/tweet/YouTube post", "carousel", "short", "video for", "ship post", "social post for this release/version/project", or shares a video to publish. Never publishes.
+description: Makes social media posts, images and videos, saved as drafts and never published. Use it whenever the user wants a post, thread, caption or announcement for LinkedIn, X/Twitter, Instagram, Threads, YouTube, TikTok, WhatsApp status or a blog; a social image, poster, banner, carousel, cover or YouTube thumbnail; or a video: Short, Reel, TikTok, trailer, teaser, promo, explainer, demo or release video, captions or voice-over. Triggers include "create/make/write a post", "post about", "announce", "ship post", "social post for this release", "LinkedIn post", "tweet", "carousel", "thumbnail", "make a reel/short/trailer", "generate a video/image for social", or sharing a video to publish. Use this skill even when it is not named. Writes human copy with no AI tells, renders branded 1:1, 9:16 and 16:9 posters with the house comic characters, animates comic videos in every aspect ratio, and asks the user at each decision with a choice card.
 ---
 
 # Social content package
@@ -18,19 +18,29 @@ publishes manually. You never publish, schedule or queue.
 2. **Human voice.** Follow `references/writing-style.md`: hook formulas filled
    with real facts, none of the listed AI tells, no emojis or icon characters,
    no unicode bold, no em dashes. `scripts/check_post.py` must print `OK`.
-3. **Every post gets three posters** from one `card.json`
-   (`render_card.py card.json --all`): `thumbnail.jpg` 1280x720 `pop` style
-   (YouTube thumbnail, blog cover), `social.png` 1080x1350 `social` style (X,
-   LinkedIn), `status.png` 1080x1920 (WhatsApp status). The hero is a house comic
-   character (Dev or Maya) **every time**, unless the user says in this request
-   to use their photo. **Every video carries the logo.**
+3. **Fixed sizes per platform**, all from one `card.json`: `social.png`
+   **1:1** 1080x1080 for X, LinkedIn (posts and carousel slides) and the blog
+   cover; `status.png` 1080x1920 (WhatsApp status); `thumbnail.jpg` **16:9**
+   1280x720 for YouTube, with the artwork inset in a rounded-corner frame, never
+   edge to edge. Never post a 4:5 or 16:9 image to X, LinkedIn or the blog.
+   **The YouTube thumbnail style is the user's choice**: before rendering it,
+   ask with a choice card (step 3a). The hero is a house comic character (Dev or
+   Maya) **every time**, unless the user says in this request to use their
+   photo. **Every video carries the logo.**
 4. **All links and references in the body.** Never a first comment, "link in
    comments" or "link in bio".
-5. **Facts only from context.** Numbers, features and versions come from the
+5. **The user decides at every review point.** The intake brief, hook, visuals,
+   thumbnail style, video format, sizes, script, voice and music, video cut and
+   the drafts are each a **choice card**: show the options, ask with the
+   **AskUserQuestion** tool (recommended option first), and wait for the
+   answer. How, and the list of points: `references/decisions.md`.
+6. **Facts only from context.** Numbers, features and versions come from the
    project, the commits, the user or a source you read. No invented stats,
    users, testimonials, results, or claims about user behaviour nobody reported.
 
 ## Workflow
+
+Decision cards (`references/decisions.md`) are marked **[card N]** below.
 
 Prerequisites: `python3 ~/.claude/skills/social-post/scripts/doctor.py` reports
 what is missing (Chrome, ffmpeg, Pillow, numpy, Playwright, characters, config)
@@ -66,11 +76,23 @@ Read `references/strategy.md` and `~/social-posts/pillars.json`.
 Then decide in one line each: the *audience*, the *one thing* they should
 remember, and the *proof* (a concrete detail, number or before/after).
 
+### 1a. Intake and brief, before any work **[card 0]**
+
+Ask the intake cards (`references/decisions.md` -> Intake): the channels, the
+poster style (comic, real face, product, bold, geometric, illustration, or the
+user's own), video on which platforms, video length (15 s to 5 min), the kind
+of video, the hero, the goal and tone. Recommend from the context and the last
+brief; skip what the request already says. Save `brief.json`, run
+`scripts/brief.py brief.json`, show `brief.md` and ask "Start with this
+brief?". Start only on approval; the brief decides the channels, the poster
+look and the video for every later step.
+
 ### 2. Write the copy
 
 Read `references/writing-style.md` (hooks, AI tells), `references/post-templates.md`
-and `references/channels.md`. Pick a hook family not used in the project's last
-post, fill it with a real fact, then write:
+and `references/channels.md`. Write 2-3 opening lines from hook families not used in the
+project's last post, each filled with a real fact, and let the user pick
+**[card 1]**. Then write from the chosen hook:
 
 - **X:** thread of 3-6 tweets (or one tweet for small news); tweet 1 = hook +
   image; links in the last tweet (or where referenced).
@@ -95,7 +117,8 @@ title is a punchline, not a description. Write `card.json` and render:
 python3 ~/.claude/skills/social-post/scripts/render_card.py card.json --all
 ```
 
-It writes `thumbnail.png/.jpg`, `social.png`, `status.png`. **Look at all three**
+It writes `social.png` (1:1), `status.png` (9:16) and `thumbnail.png/.jpg`
+(16:9, framed, in `thumbnail_style`). **Look at all three**
 (Read them): nothing overflows, collides, hides behind the character or disc,
 or leaves one word alone on a line. Fix copy or composition, not the design.
 
@@ -110,10 +133,35 @@ or leaves one word alone on a line. Fix copy or composition, not the design.
 
 Top-level keys apply to all formats; `thumbnail` / `social` / `status` objects
 override per format, e.g. `{"composition": "side", "status": {"composition": "behind", "big_word": "v2.0"}}`.
-Rotate colours, compositions and poses across a project's posts.
+Rotate colours, compositions and poses across a project's posts. Render
+`social.png` in 2-3 compositions or heroes and let the user pick **[card 2]**
+before rendering the rest.
 
 **Carousel:** write `carousel.json` per `carousel-frameworks.md` and run
-`render_card.py carousel.json --carousel` (slides + `carousel.pdf`). Check every slide.
+`render_card.py carousel.json --carousel` (1:1 slides + `carousel.pdf`). Check every slide.
+
+### 3a. YouTube thumbnail: the user picks the style **[card 3]**
+
+Whenever the package has a YouTube part (a video, a Short, or the user asks for
+a thumbnail), the user chooses the thumbnail style **before** the final render.
+Details and the style list: `references/card-design.md` -> "YouTube thumbnail".
+
+1. Render every style with the real copy and hero:
+   `render_card.py card.json --thumbnail-options` -> `thumbnail-options/<style>.jpg`
+   and a labelled sheet `thumbnail-options.png`. Look at the sheet and drop any
+   option that breaks (overflow, collisions).
+2. Show the sheet to the user (send the file where the client can show it,
+   otherwise give its path).
+3. Ask with the **AskUserQuestion** tool: one question, "Which style for the
+   YouTube thumbnail?", up to 4 options from the rendered styles (label = style
+   name, description = its one-line `about` from `--list-thumbnail-styles`),
+   the best fit for this post first with "(Recommended)". "Other" covers the
+   rest (e.g. `left`, `number`). Without that tool, ask the same as a numbered
+   list. Wait for the answer; do not pick for the user.
+4. Set `"thumbnail_style": "<choice>"` in `card.json`, re-render
+   (`render_card.py card.json --all`, or `--format thumbnail`), look at it, and
+   record the style in posts.json so the next YouTube post can lead with a
+   different one.
 
 ### 3b. Pick the visuals (every post looks different)
 
@@ -139,26 +187,31 @@ characters, celebrities, other companies' logos or watermarked stock. Ask before
 downloading (file, source, licence) unless the request said to use stock; record
 licence and source with `library.py meta`.
 
-### 4. Video (Shorts 9:16 and 1-3 min 16:9)
+### 4. Video (Shorts, Reels, trailers, explainers, teasers, slideshows)
 
-Read `references/video.md`. For a video post:
-1. Choose Short, 16:9 (120-180 s) or both, and a structure (problem-solution,
-   list, tutorial; explainer, demo, story).
-2. Write `script.md` (time / visual / voice-over / on-screen text table) with the
-   3-second rule in the first row, house character poses for reactions, and the
-   CTA. Put voice-over lines and overlays in posts.json `video` and run the
-   checker. **Get the user's OK on the script before producing anything.**
-3. Produce: the user's footage; no footage, or a trailer/animated explainer
-   asked for -> an animated comic video with the house characters
-   (`references/animation.md`, `scripts/animate.py`, 16:9 and 9:16 from one
-   scene list); or a video skill for a requested style. Burn in
-   captions (2 lines max, 3-5 words per line, key word in the accent colour);
-   add the logo bug (ffmpeg:
-   `ffmpeg -i in.mp4 -i LOGO -filter_complex "[1]scale=-1:'ih*0.09'[l];[l]format=rgba,colorchannelmixer=aa=0.85[l2];[0][l2]overlay=W-w-36:36" -c:a copy video-branded.mp4`);
-   reframe between 16:9 and 9:16 properly, never letterbox. Say which steps
-   spend credits and get a go-ahead.
-4. Metadata: Short title under 60 chars + `#Shorts`; 16:9 per `channels.md`
-   with chapters and `thumbnail.jpg`.
+Read `references/video.md` (structures, script table, captions rules) and
+`references/video-formats.md` (formats, sizes, the finishing pipeline).
+1. **Format and sizes [cards 4 and 5]**: offer the matching rows of the format
+   picker (Short/Reel, teaser, trailer, explainer, release video, slideshow,
+   captioned footage) and the sizes (9:16, 16:9, 1:1), recommended first.
+2. **Script [card 6]**: write `script.md` (time / visual / voice-over /
+   on-screen text) with the 3-second rule in the first row, house character
+   poses for reactions, and the CTA. Put voice-over lines and overlays in
+   posts.json `video` and run the checker. Show it and ask.
+3. **Sound [card 7]**: generated bed (free), TTS voice-over (name the
+   characters and credits), the user's track, or silent.
+4. **Produce**: no footage -> an animated comic video (`references/animation.md`,
+   `scripts/animate.py --sizes 16:9,9:16`, one scene list, every size native);
+   footage -> `scripts/video_tools.py reframe` (never letterbox); slides ->
+   `video_tools.py slideshow`; a requested style -> that video skill. Then
+   `video_tools.py captions` (2 lines max, key word in the accent colour, `.srt`
+   for YouTube) and `video_tools.py brand` (logo bug + end card). Size first,
+   captions after, brand last.
+5. **Cut [card 8]**: `animate.py --contact-sheet` (or frames from the files),
+   Read it, show it with the teaser (`--teaser` or `video_tools.py cut`), and
+   ask which cut to keep.
+6. Metadata: Short title under 60 chars + `#Shorts`; 16:9 per `channels.md`
+   with chapters and `thumbnail.jpg` (style picked on card 3).
 
 Video sources: a file path or direct .mp4 URL is used as-is; a link to an
 already-published YouTube video cannot be re-uploaded or edited (give the
@@ -168,7 +221,7 @@ other drafts, and ask for the footage.
 ### 5. Blog article on Wix (when the brand config has `wix.site_id`, or the user asks)
 
 Read `references/blog-wix.md`. A 900-1800 word article in the same voice with
-`thumbnail.jpg` as cover, saved as an **unpublished draft** on the user's Wix site (site, author and
+`social.png` (1:1) as cover, saved as an **unpublished draft** on the user's Wix site (site, author and
 category from the brand config; first-time setup in blog-wix.md). Put its text in posts.json `blog` and run the checker.
 Link the article from social posts only once it is live.
 
@@ -179,12 +232,15 @@ Buffer needs public direct URLs: upload local files with Picsart
 If hosting fails, create the drafts without media and tell the user which file
 to attach.
 
-Which file goes where: X and LinkedIn get `social.png` (LinkedIn carousel: the
-`carousel.pdf` as a `document` asset instead); YouTube gets the video
-(`thumbnail.jpg` goes in YouTube Studio); the Wix blog gets `thumbnail.jpg`;
+Which file goes where: X and LinkedIn get `social.png` (1:1; LinkedIn carousel:
+the `carousel.pdf` as a `document` asset instead); YouTube gets the video
+(`thumbnail.jpg`, 16:9 framed, goes in YouTube Studio); the Wix blog gets
+`social.png` (1:1) as its cover;
 `status.png` (and a 9:16 Short) is for WhatsApp status, which has no API: hand it
 to the user.
 
+0. **[card 9]** Show the final package (copy per channel, file per channel,
+   YouTube fields) and ask "Create the drafts now?". Only on yes:
 1. `get_account` -> organization id; `list_channels` -> channel id per `service`
    (`twitter`, `linkedin`, `youtube`); skip and report missing or disconnected ones.
 2. One draft per channel (payloads in `references/channels.md`).
@@ -195,7 +251,8 @@ to the user.
 
 Save to `~/social-posts/<project-or-topic-slug>/<YYYY-MM-DD>-<slug>/`:
 `posts.json`, `posts.md` (every channel's copy, YouTube fields, pillar and hook
-family), `card.json` + `thumbnail.jpg`, `social.png`, `status.png`, and when made:
+family, thumbnail style), `card.json` + `social.png`, `status.png`,
+`thumbnail.jpg`, and when made:
 `blog.md`, `carousel.json` + slides + `carousel.pdf`, `script.md`, `video-*`,
 `reddit.md`.
 

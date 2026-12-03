@@ -1,6 +1,6 @@
 # Carousel frameworks (LinkedIn document posts)
 
-A carousel is 5-10 slides at 1080x1350, exported as one PDF and attached to a
+A carousel is 5-10 slides at 1080x1080 (1:1), exported as one PDF and attached to a
 LinkedIn draft as a `document` asset. Pick the framework **before** writing
 slides. Render with:
 

@@ -24,10 +24,14 @@ python3 animate.py scenes.json --still 4.2 --out check.png   # one frame: look a
 python3 animate.py scenes.json --out video-16x9.mp4           # spec size (default 16:9)
 python3 animate.py scenes.json --size 9:16 --out video-9x16.mp4
 python3 animate.py scenes.json --no-music                      # silent (add your own track)
+python3 animate.py scenes.json --sizes 16:9,9:16,1:1 --out v.mp4  # v-16x9.mp4, v-9x16.mp4, v-1x1.mp4
+python3 animate.py scenes.json --teaser --size 9:16 --out t.mp4  # scenes with "teaser": true (else first two + last)
+python3 animate.py scenes.json --contact-sheet --out sheet.png   # one still per scene, labelled: the review card
+python3 animate.py scenes.json --srt subs.srt                    # subtitles only; plain --srt writes one per video
 ```
 
-Render one still per scene (mid-scene, about 1.5 s in) and Read them before the
-full render: nothing may hide behind a character, wrap into a lonely word, or
+Render the contact sheet (`--contact-sheet`, one still per scene about 1.5 s
+in) and Read it before the full render: nothing may hide behind a character, wrap into a lonely word, or
 run off the frame. Fix with per-scene `layout_wide` / `layout_tall` overrides.
 
 ## Spec
@@ -67,6 +71,10 @@ run off the frame. Fix with per-scene `layout_wide` / `layout_tall` overrides.
 - `vo`: a voice-over file for the scene, starting `vo_at` seconds in; the scene
   stretches so the whole line fits. Keep the bubble text the same as the line:
   it doubles as the subtitle.
+- `teaser`: `true` puts the scene in the `--teaser` cut (6-15 s: the hook, the
+  promise and the ending work best).
+- `vo_text`: the spoken line; subtitles (`--srt`, `video_tools.py captions`)
+  use it before the bubble text.
 - `music_file`: a licensed track that replaces the generated bed. It loops,
   sits at `music_volume` (0.1-0.2 under a voice) and ducks further while
   anyone speaks (sidechain compression). Credit it as its licence asks (CC BY

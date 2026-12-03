@@ -1,0 +1,11 @@
+{
+  "name": "social-post-skill",
+  "owner": {"name": "sarivoli"},
+  "plugins": [
+    {
+      "name": "social-post",
+      "source": "./",
+      "description": "Social posts, posters and animated videos, saved as drafts. Never publishes."
+    }
+  ]
+}

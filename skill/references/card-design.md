@@ -1,23 +1,57 @@
 # Poster design
 
-Every post renders **three posters** from one `card.json` (`render_card.py --all`):
+Every post renders its posters from one `card.json` (`render_card.py --all`).
+The size is fixed by the platform, never chosen per post:
 
-| File | Size | Style | Used for |
-|---|---|---|---|
-| `thumbnail.jpg` | 1280x720 | `pop`: saturated colour field, white/ink headline, script word, black tag bar | YouTube thumbnail, blog cover |
-| `social.png` | 1080x1350 | `social`: warm paper background, dot texture, black headline with a colour marker highlight, colour disc behind the character, floating stat stickers, black footer band with handles | X, LinkedIn |
-| `status.png` | 1080x1920 | `social`, taller; top and bottom kept clear for WhatsApp's own UI | WhatsApp status, stories |
+| File | Size | Ratio | Style | Used for |
+|---|---|---|---|---|
+| `social.png` | 1080x1080 | **1:1** | `social`: warm paper background, dot texture, black headline with a colour marker highlight, colour disc behind the character, floating stat stickers, black footer band with handles | X, LinkedIn (posts and carousel slides), blog cover |
+| `status.png` | 1080x1920 | 9:16 | `social`, taller; top and bottom kept clear for WhatsApp's own UI | WhatsApp status, stories |
+| `thumbnail.jpg` | 1280x720 | **16:9** | `pop` (saturated colour field, white/ink headline, script word, black tag bar) inset in a **rounded-corner frame** | YouTube thumbnail only |
 
 Both styles share the palette chosen by `color`, the logos, the character and the copy,
 so the three read as one campaign. `aurora`, `brutal` and `noir` remain available
 for a one-off request only.
+
+## YouTube thumbnail
+
+**Frame.** The thumbnail is never edge to edge: the artwork sits inside a
+rounded-corner frame (default 28 px border, 44 px corner radius, `#111111`,
+at 1280x720). Change it per post with `"frame": {"inset": 28, "radius": 44,
+"color": "#111111"}` in `card.json`, for every post with `thumbnail_frame` in
+the brand config; `"frame": false` only when the user asks for a full-bleed
+image. Keep the important copy at least 40 px inside the frame.
+
+**Style picker.** Before the final thumbnail render, the user picks the style
+(SKILL.md step 3a). `render_card.py card.json --thumbnail-options` renders
+every available style with the post's real copy into
+`thumbnail-options/<style>.jpg` plus a numbered sheet `thumbnail-options.png`;
+`--list-thumbnail-styles` prints the list as JSON for the choice card. The
+answer goes into `card.json` as `"thumbnail_style"` (or
+`--thumbnail-style <name>` on the command line) and wins over a `composition`
+set for the thumbnail.
+
+| `thumbnail_style` | Look | Pick when | Needs |
+|---|---|---|---|
+| `side` | headline left, character right, chips under the title | the everyday default | `hero` |
+| `left` | mirror of `side`; a character is flipped to face the headline | the last YouTube post was `side` | `hero` |
+| `behind` | one huge word behind the character | a release, version or milestone | `big_word` (else the title) |
+| `center` | character in the middle, headline across the top | a celebration or character-led message | `hero` |
+| `window` | an app/terminal window with real commands as the hero | a demo or tutorial | `"window": {"title": ..., "lines": [...]}` (or a window `hero`) |
+| `number` | one giant number as the hero | a stat or result carries the post | `"number": "100K"` |
+
+A style whose key is missing is skipped in the options. Add `window` lines or a
+`number` to `card.json` when the post has real ones, so the user sees those
+options too. Never offer the same style the project's previous YouTube post
+used as the recommended one.
 
 ## The single-poster styles (legacy)
 
 Every poster uses the house style named in the brand config (`~/.config/social-post/brand.json`) -> `style`, so the
 feed reads as one brand. The creator logo (`brand.logo`) appears top-left on
 every poster; a product's own logo can sit next to it (`product_logo`).
-1280x720 (16:9) rendered at 2x: works for X, LinkedIn and YouTube thumbnails.
+1280x720 (16:9) rendered at 2x: a one-off image only; X, LinkedIn and the blog
+still get the 1:1 `social.png`.
 
 Do not invent colours, fonts or layouts per post. Change the house look only in
 `brand.json` (`style`, `overrides` for colour swaps such as
