@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.1.0-7C3AED" alt="Version 1.1.0">
+  <img src="https://img.shields.io/badge/version-1.2.0-7C3AED" alt="Version 1.2.0">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-16A34A" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white" alt="Python 3.9+">
   <img src="https://img.shields.io/badge/Claude%20Code-skill-D97757?logo=claude&logoColor=white" alt="Claude Code skill">
@@ -45,7 +45,7 @@ is ever published, scheduled or queued by the skill.**
 ## Contents
 
 - [Watch the trailer](#watch-the-trailer)
-- [What's new in 1.1.0](#whats-new-in-110)
+- [What's new in 1.2.0](#whats-new-in-120)
 - [Samples](#samples)
 - [Features](#features)
 - [How the workflow runs](#how-the-workflow-runs)
@@ -62,21 +62,17 @@ is ever published, scheduled or queued by the skill.**
 - [Requirements](#requirements)
 - [Development](#development)
 
-## What's new in 1.1.0
+## What's new in 1.2.0
 
 | Area | Change |
 |------|--------|
-| Triggering | Ask for a post, image or video in any session and the skill is used, even unnamed. The installer adds a standing rule, `--hook` adds a prompt hook, and the repo installs as a Claude Code plugin |
-| Intake and choice cards | Channels, poster style, video platforms, length and hero become a brief you approve; every review point after that is a card |
-| Square posters | X, LinkedIn, carousels and the blog cover are now 1:1 (they were 4:5) |
-| YouTube thumbnail | 16:9 inside a rounded-corner frame; you pick the style from a sheet rendered with your copy |
-| Video finishing | `video_tools.py`: burned-in captions with `.srt`, reframing, logo bug and end card, slideshows, 15/30/60 s cuts |
-| Animated videos | `animate.py` renders 16:9, 9:16 and 1:1 together, plus teaser cut, contact sheet and subtitles |
-| Fixes | `doctor.py --fix` works without pip and on externally managed Python; slideshow crossfades no longer fail in ffmpeg |
+| Screen showcase scenes | Product screens in videos are rebuilt as glass UI in 3D: angled entrances, typed prompts, a moving cursor, focus lift and camera push, with a headline that builds word by word |
+| One look | Comic character scenes share the same backdrop and headline font as the screens, so colours no longer jump between scenes |
+| Themes and sizes | `light` or `dark`, laid out for 16:9, 9:16 and 1:1 |
 
-**Upgrading:** `git pull`, then run `python3 install.py --link` once so the
-standing rule is added. Add `--hook` if you also want the prompt hook. If your
-own notes or templates expect a 4:5 feed image, switch them to 1:1.
+**Upgrading:** `git pull`. A video spec with `showcase` scenes uses the shared
+look by default; specs without them render as before. Set `"look": "comic"` to
+keep the old comic background.
 
 ## Samples
 
@@ -132,6 +128,8 @@ Rendered from the specs in [`examples/`](examples) with placeholder branding.
 - **Video finishing without an editor**: burned-in captions with the key word
   highlighted (plus the `.srt` for YouTube), reframing between sizes without
   black bars, logo bug and end card, 15/30/60 s cuts.
+- **Product screen showcases**: your UI rebuilt in glass windows that tilt in
+  3D, with a cursor, typing, focus lift and smooth hand-overs, in every size.
 - **Animated comic videos**: trailers, explainers and Shorts where Dev and
   Maya act out the message, with speech bubbles, slammed captions, posters
   flying in, a typing terminal, voice-over, a music bed ducked under the
@@ -401,6 +399,20 @@ versions. Details: [skill/references/video-formats.md](skill/references/video-fo
 
 Order matters: change the size first, then burn captions, then add the logo.
 
+## Screen showcase scenes
+
+Give a scene a `showcase` key to show a product as a launch film does, not as a
+zoomed screenshot. Ten UI types (prompt, terminal, choices, table, list, post,
+thread, image, gallery, phone), five motions and a light or dark theme. A video
+with showcase scenes keeps one look throughout: character scenes use the same
+background, headline font and accent. See
+[examples/showcase.json](examples/showcase.json) and
+[skill/references/screen-showcase.md](skill/references/screen-showcase.md).
+
+<p align="center">
+  <img src="docs/assets/sample-showcase.jpg" alt="A typing terminal, a summary with a cursor, and a character scene in the same look" width="100%">
+</p>
+
 ## Characters
 
 Dev and Maya come with nine poses each: smile, celebrate, thinking,
@@ -444,6 +456,7 @@ enforces it and must print `OK` before any draft is saved:
 | `skill/scripts/brief.py` | Turns the intake answers into the brief you approve |
 | `skill/scripts/render_card.py` | Posters, carousels and the carousel PDF |
 | `skill/scripts/animate.py` | Animated comic videos (MP4, 16:9, 9:16 and 1:1; teaser, contact sheet, subtitles) |
+| `skill/scripts/showcase.py` | Glass product-UI scenes for the animator |
 | `skill/scripts/video_tools.py` | Captions, reframe, logo and end card, slideshow, cuts (ffmpeg) |
 | `skill/hooks/social_post_hint.py` | Prompt hook that reminds Claude to use the skill |
 | `.claude-plugin/`, `hooks/hooks.json` | Plugin and marketplace manifests |

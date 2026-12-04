@@ -23,6 +23,9 @@ fly in, chips, a terminal that types). Scenes wipe in diagonally. A synthesized
 music bed with whooshes and pops is mixed in, and the creator logo bug stays in
 the corner. Spec and examples: ../references/animation.md.
 
+A scene with a "showcase" key shows clean product UI in a glass window that
+tilts in 3D instead of comic content (showcase.py, references/screen-showcase.md).
+
 Needs: Chrome/Chromium, ffmpeg, and Python Playwright (`pip install playwright`;
 no `playwright install` needed, it drives your installed Chrome). Check with
 `python3 doctor.py`.
@@ -43,6 +46,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sp_config import load_config  # noqa: E402
+import showcase  # noqa: E402
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 SIZES = {"16:9": (1920, 1080), "9:16": (1080, 1920), "1:1": (1080, 1080), "4:5": (1080, 1350)}
@@ -233,8 +237,16 @@ def build_html(spec, base, W, H, cfg, include_logo=True):
     tall = H > W
     lay = dict(LAYOUT["tall" if tall else "wide"])
     U = round(min(W, H) / 100, 2)
-    css = CSS % {"W": W, "H": H, "U": U, "WIPE": WIPE_T}
+    css = CSS % {"W": W, "H": H, "U": U, "WIPE": WIPE_T} + showcase.CSS
     scenes_html, t0, events = [], 0.0, []
+    # one look for the whole video: "glass" (shared background and type) whenever it shows product screens
+    look = spec.get("look") or ("glass" if any(s.get("showcase") for s in spec["scenes"]) else "comic")
+    if look not in ("glass", "comic"):
+        raise SystemExit(f"look must be glass or comic; got {look!r}")
+    theme = spec.get("theme", "light")
+    if theme not in showcase.THEMES:
+        raise SystemExit(f"theme must be light or dark; got {theme!r}")
+    brand_accent = spec.get("showcase_accent", "#D81B60")
     for i, sc in enumerate(spec["scenes"]):
         dur = float(sc.get("dur", 3))
         st = t0
@@ -246,10 +258,25 @@ def build_html(spec, base, W, H, cfg, include_logo=True):
         v = ";".join(f"--{k}:{val}" for k, val in over.items())
         sub_c = "#fff" if dark else "#111"
         d = lambda off: f"animation-delay:{st + off:.3f}s"  # noqa: E731
+        if sc.get("showcase"):  # glass product-UI scene: its own background, motion and hand-over
+            inner, ev = showcase.scene_html(sc, i, st, dur, data_uri, lambda p: resolve_img(p, base),
+                                            brand_accent, theme)
+            events += ev
+            scenes_html.append(f'<div class="scene gs" data-s="{st:.3f}" data-e="{st + dur + WIPE_T + 0.05:.3f}" '
+                               f'style="z-index:{i + 1};{d(0)};{showcase.layout_vars(W, H)}">{inner}</div>')
+            t0 += dur
+            continue
         parts = [f'<div class="bg" style="background:{bgc}"><div class="rays"></div><div class="dots"></div></div>',
                  f'<div class="shake" style="{d(0.18)}">']
-        if sc.get("caption"):
-            parts.append(f'<div class="cap" style="{d(0.12)}">{caption_html(sc["caption"])}</div>')
+        glass = look == "glass"
+        cap = sc.get("caption")
+        if cap and glass:
+            cap = {"text": cap} if isinstance(cap, str) else cap
+            head = showcase.head_html(cap.get("text", "").replace("\\n", "\n"), cap.get("hl"), st, dur, sub=cap.get("sub", ""))
+            parts.append(with_icons(head))
+            events.append(("hit", st + 0.2))
+        elif cap:
+            parts.append(f'<div class="cap" style="{d(0.12)}">{caption_html(cap)}</div>')
             events.append(("hit", st + 0.2))
         stage = []
         for j, im in enumerate(sc.get("images") or []):
@@ -296,6 +323,15 @@ def build_html(spec, base, W, H, cfg, include_logo=True):
             parts.append(f'<div class="sfx {sside}" style="{d(0.3)}"><span>{esc(sc["sfx"])}</span></div>')
             events.append(("hit", st + 0.32))
         parts.append("</div>")
+        if glass:  # swap the comic burst for the shared backdrop, and hand over softly
+            own = sc.get("theme") or theme
+            body = "".join(parts[1:])
+            gv = ";".join(f"--{k}:{val}" for k, val in over.items())
+            scenes_html.append(f'<div class="scene gs gl {own}" data-s="{st:.3f}" data-e="{st + dur + WIPE_T + 0.05:.3f}" '
+                               f'style="z-index:{i + 1};{d(0)};--ga:{esc(brand_accent)};{showcase.layout_vars(W, H)};{gv}">'
+                               f'{showcase.backdrop(own, brand_accent)}<div class="gx" data-st="{st:.3f}" data-dur="{dur:.3f}">{body}</div></div>')
+            t0 += dur
+            continue
         rev = " rev" if i % 2 else ""
         dk = " dark" if dark else ""
         scenes_html.append(f'<div class="scene{rev}{dk}" data-s="{st:.3f}" data-e="{st + dur + WIPE_T + 0.05:.3f}" style="z-index:{i + 1};{d(0)};--acc:{acc};--accd:{accd};--subc:{sub_c};{v}">'
@@ -327,9 +363,10 @@ def build_html(spec, base, W, H, cfg, include_logo=True):
         else:
             print(f"watermark not found, skipped: {wsrc}", file=sys.stderr)
     root = ";".join(f"--{k}:{val}" for k, val in lay.items())
-    page = (f'<!doctype html><html><head><meta charset="utf-8"><style>{css}:root{{{root}}}</style></head><body>'
+    page = (f'<!doctype html><html><head><meta charset="utf-8"><style>{css}:root{{{root};--u:{U}px}}</style></head><body class="{look}" data-total="{total:.3f}">'
             + "".join(scenes_html) + logo
             + f'<div class="prog" style="animation-duration:{total:.3f}s"></div>'
+            + f"<script>{showcase.JS}</script>"
             + "<script>const SC=[...document.querySelectorAll('.scene')];"
               "window.seek=t=>{for(const s of SC){s.style.display=(t>=+s.dataset.s-.001&&t<=+s.dataset.e)?'':'none'}"
               "for(const a of document.getAnimations()){a.pause();a.currentTime=t*1000}};"
@@ -360,6 +397,14 @@ def plain(text):
     return " ".join(text.replace("*", "").split())
 
 
+def caption_of(sc):
+    """The scene's caption; a showcase scene uses its title."""
+    if sc.get("caption"):
+        return sc["caption"]
+    sh = sc.get("showcase") or {}
+    return {"text": sh["title"], "hl": sh.get("highlight")} if sh.get("title") else {}
+
+
 def subtitles(spec):
     """(start, end, text) cues: each scene's spoken line (vo_text), else its bubble, else its caption.
     The text keeps *emphasis* marks so captions can colour the key word; strip with plain()."""
@@ -371,8 +416,8 @@ def subtitles(spec):
             text, at = sc["vo_text"], float(sc.get("vo_at", 0.35))
         elif sc.get("bubble"):
             text, at = sc["bubble"].get("text", ""), float(sc["bubble"].get("at", 0.45))
-        elif sc.get("caption"):
-            cap = sc["caption"]
+        elif caption_of(sc):
+            cap = caption_of(sc)
             text = cap.get("text", "") if isinstance(cap, dict) else cap
             hl = cap.get("hl") if isinstance(cap, dict) else None
             text = text.replace("\n", " ")
@@ -697,7 +742,7 @@ def main():
             for i, (st, sc) in enumerate(zip(starts, spec["scenes"]), 1):
                 at = st + min(1.5, float(sc.get("dur", 3)) * 0.6)
                 shots.append((at, Path(tmp) / f"s{i:02d}.png"))
-                cap = sc.get("caption") or {}
+                cap = caption_of(sc)
                 labels.append(f"{i}  {st:.1f}s  {plain(cap.get('text') if isinstance(cap, dict) else cap)}")
             render(json.loads(json.dumps(spec)), sp.parent, out, a.size, a.fps, False, shots)
             contact_sheet([s for _, s in shots], labels, out)

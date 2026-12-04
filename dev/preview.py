@@ -60,6 +60,20 @@ def main():
     if r.returncode == 0:
         rows.append([cs])
 
+    sd = OUT / "showcase"
+    sd.mkdir(exist_ok=True)
+    shots = []
+    for t, size in ((5.5, "16:9"), (10.8, "16:9"), (10.8, "9:16")):
+        f = sd / f"{size.replace(':', 'x')}-{t}.png"
+        r = subprocess.run([sys.executable, str(REPO / "skill" / "scripts" / "animate.py"), str(REPO / "examples" / "showcase.json"),
+                            "--still", str(t), "--size", size, "--out", str(f)], env=env, capture_output=True, text=True)
+        if r.returncode == 0:
+            shots.append(f)
+        else:
+            print("showcase preview skipped:", (r.stderr or r.stdout).strip().splitlines()[-1:])
+    if shots:
+        rows.append(shots)
+
     from PIL import Image
     H = 540
     built = []

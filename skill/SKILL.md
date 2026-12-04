@@ -194,7 +194,10 @@ Read `references/video.md` (structures, script table, captions rules) and
 1. **Format and sizes [cards 4 and 5]**: offer the matching rows of the format
    picker (Short/Reel, teaser, trailer, explainer, release video, slideshow,
    captioned footage) and the sizes (9:16, 16:9, 1:1), recommended first.
-2. **Script [card 6]**: write `script.md` (time / visual / voice-over /
+2. **Script [card 6]**: a video that shows a product uses **showcase**
+   scenes for the screens (`references/screen-showcase.md`: art direction, UI
+   types, motion), never zoomed flat screenshots; the card also settles light or
+   dark. Write `script.md` (time / visual / voice-over /
    on-screen text) with the 3-second rule in the first row, house character
    poses for reactions, and the CTA. Put voice-over lines and overlays in
    posts.json `video` and run the checker. Show it and ask.

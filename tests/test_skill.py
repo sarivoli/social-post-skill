@@ -279,6 +279,56 @@ class Animate(TempHome):
         self.assertIn("character not found", r.stdout + r.stderr)
 
 
+class Showcase(TempHome):
+    def build(self, ui, **extra):
+        import animate
+        spec = {"scenes": [{"dur": 3, "showcase": dict({"title": "Just ask.", "highlight": "ask.", "ui": ui}, **extra)}]}
+        return animate.build_html(spec, REPO / "examples", 1920, 1080, {}), animate, spec
+
+    def test_every_ui_type_renders_and_is_documented(self):
+        import showcase
+        img = str(SKILL / "assets" / "characters" / "maya-female-smile-happy-friendly.png")
+        samples = {"prompt": {"text": "go"}, "terminal": {"commands": ["go"], "result": "OK"},
+                   "choices": {"options": ["a", "b"]}, "table": {"rows": [["k", "v"]]}, "list": {"items": [["k", "v"]]},
+                   "post": {"text": ["p"]}, "thread": {"items": ["t"]}, "image": {"src": img, "focus": [0, 0, 1, 1]},
+                   "gallery": {"items": [{"src": img}]}, "phone": {"src": img, "caption": "*hi*"}}
+        self.assertEqual(set(samples), set(showcase.UI_TYPES))
+        doc = (SKILL / "references" / "screen-showcase.md").read_text()
+        for kind, ui in samples.items():
+            (page, total, events), _, _ = self.build(dict(ui, type=kind))
+            self.assertIn('class="scene gs"', page, kind)
+            self.assertEqual(total, 3)
+            self.assertIn(f"`{kind}`", doc)
+        for motion in showcase.MOTIONS:
+            self.assertIn(f"`{motion}`", doc)
+
+    def test_title_feeds_subtitles_and_text_is_escaped(self):
+        (page, _, _), animate, spec = self.build({"type": "thread", "items": ["<script>x</script>"]})
+        self.assertNotIn("<script>x</script>", page)
+        self.assertEqual(animate.subtitles(spec)[0][2], "Just *ask.*")
+
+    def test_comic_scenes_share_the_look_of_screen_scenes(self):
+        import animate
+        comic = {"dur": 2, "bg": "red", "caption": {"text": "Shipped it?", "hl": "it?"}, "chars": [{"who": "maya", "pose": "smile"}]}
+        screen = {"dur": 2, "showcase": {"title": "Just ask.", "ui": {"type": "prompt", "text": "go"}}}
+        page = animate.build_html({"scenes": [comic, screen]}, REPO / "examples", 1920, 1080, {})[0]
+        body = page.split("<body", 1)[1].split("<script>", 1)[0]
+        self.assertEqual(body.count('class="gbg"'), 2)      # the same backdrop on both
+        self.assertEqual(body.count('class="ghead"'), 2)    # the same headline style on both
+        self.assertNotIn('class="rays"', body)
+        self.assertNotIn('class="cap"', body)
+        for spec in ({"scenes": [comic]}, {"scenes": [comic, screen], "look": "comic"}):
+            page = animate.build_html(spec, REPO / "examples", 1920, 1080, {})[0]
+            self.assertIn('class="rays"', page)
+        with self.assertRaises(SystemExit):
+            animate.build_html({"scenes": [comic], "look": "neon"}, REPO / "examples", 1920, 1080, {})
+
+    def test_bad_values_are_rejected(self):
+        for ui, extra in (({"type": "nope"}, {}), ({"type": "prompt"}, {"theme": "neon"}), ({"type": "prompt"}, {"motion": "spin"})):
+            with self.assertRaises(SystemExit):
+                self.build(ui, **extra)
+
+
 class Triggering(unittest.TestCase):
     def description(self):
         text = (SKILL / "SKILL.md").read_text()

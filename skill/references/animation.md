@@ -91,6 +91,14 @@ run off the frame. Fix with per-scene `layout_wide` / `layout_tall` overrides.
   `by bw bx bs`; sfx `sy`; content stage `st sb sl sr`, image height `ih`, chip
   size `chs`, terminal width/size `tw ts`.
 
+## Product screens: showcase scenes
+
+Any scene that shows a product uses a `showcase` key instead of the comic keys:
+rebuilt UI in a glass window, 3D entrance, cursor, focus lift and a soft
+hand-over. Comic and showcase scenes mix in one list and share one look (same
+background, headline font and accent; `look`, `theme`). Spec and art direction:
+`screen-showcase.md`.
+
 ## Writing the scenes
 
 - 8-12 scenes, 2.5-4.5 s each, 25-40 s total for a trailer (Shorts under 60 s).

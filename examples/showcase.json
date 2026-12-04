@@ -1,0 +1,6 @@
+{"size": "16:9", "fps": 30, "logo_mark": "Me", "logo_text": "Demo Tool", "showcase_accent": "#D81B60", "theme": "light", "scenes": [
+ {"dur": 3.0, "showcase": {"title": "Just ask.", "highlight": "ask.", "motion": "rise", "ui": {"type": "prompt", "app": "Terminal", "text": "tool sync --all", "lines": ["web-ui pulled 3 commits", "api pulled 1 commit"]}}},
+ {"dur": 3.0, "showcase": {"title": "Pick a platform.", "highlight": "platform.", "motion": "tilt-left", "ui": {"type": "choices", "app": "Setup", "heading": "Where should it go?", "options": ["Web and mobile", "Web only", "Mobile only"], "pick": 0}}},
+ {"dur": 3.0, "showcase": {"title": "Check, then start.", "highlight": "start.", "motion": "tilt-right", "ui": {"type": "table", "app": "Summary", "heading": "Release plan", "rows": [["Repos", "web-ui, api"], ["Version", "2.0"], ["Delivered as", "drafts only"]], "focus": 1, "button": "Start"}}},
+ {"dur": 3.0, "caption": {"text": "What will you ship?", "hl": "ship?"}, "chars": [{"who": "maya", "pose": "celebrate", "side": "left"}], "bubble": {"from": "left", "text": "Same background, *same type*."}, "sfx": "GO!"}
+]}
