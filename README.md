@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0-7C3AED" alt="Version 1.2.0">
+  <img src="https://img.shields.io/badge/version-1.3.0-7C3AED" alt="Version 1.3.0">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-16A34A" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white" alt="Python 3.9+">
   <img src="https://img.shields.io/badge/Claude%20Code-skill-D97757?logo=claude&logoColor=white" alt="Claude Code skill">
@@ -45,7 +45,7 @@ is ever published, scheduled or queued by the skill.**
 ## Contents
 
 - [Watch the trailer](#watch-the-trailer)
-- [What's new in 1.2.0](#whats-new-in-120)
+- [What's new in 1.3.0](#whats-new-in-130)
 - [Samples](#samples)
 - [Features](#features)
 - [How the workflow runs](#how-the-workflow-runs)
@@ -62,17 +62,17 @@ is ever published, scheduled or queued by the skill.**
 - [Requirements](#requirements)
 - [Development](#development)
 
-## What's new in 1.2.0
+## What's new in 1.3.0
 
 | Area | Change |
 |------|--------|
-| Screen showcase scenes | Product screens in videos are rebuilt as glass UI in 3D: angled entrances, typed prompts, a moving cursor, focus lift and camera push, with a headline that builds word by word |
-| One look | Comic character scenes share the same backdrop and headline font as the screens, so colours no longer jump between scenes |
-| Themes and sizes | `light` or `dark`, laid out for 16:9, 9:16 and 1:1 |
+| Titles board | Before anything is rendered, every title in the package gets 3-4 options in different hook styles: feed opener, poster punchline, thumbnail text, YouTube and Short titles, first spoken line, on-screen text, carousel cover and blog headline. You pick each one on a choice card (card 1b) |
+| 15 hook styles | 11 new: POV, before/after, proof first, build in public, I tested it, versus, ranked, myth vs fact, nobody tells you, pattern break, question. Each with formulas and the titles it fits best (`skill/references/hooks.md`) |
+| Checked titles | `titles.py` marks every option OK, WARN or ERROR against its length limit and the AI-tell rules; `check_post.py` checks the picks and now rejects clickbait ("you won't believe", "this changes everything") |
+| Trend watch | A dated section of what works per platform now; Claude suggests updates after a web search, never silently |
 
-**Upgrading:** `git pull`. A video spec with `showcase` scenes uses the shared
-look by default; specs without them render as before. Set `"look": "comic"` to
-keep the old comic background.
+**Upgrading:** `git pull`. Packages made before 1.3.0 still pass the checker;
+the `hooks` section in `posts.json` is optional.
 
 ## Samples
 
@@ -103,7 +103,7 @@ Rendered from the specs in [`examples/`](examples) with placeholder branding.
 - **You decide, it recommends**: an intake round of choice cards (channels,
   poster style, which platforms get a video, video length from 15 s to 5 min,
   kind of video, hero, goal) becomes a brief you approve before any work.
-  After that, every review point (hook, poster look, thumbnail style, video
+  After that, every review point (hook, titles board, poster look, thumbnail style, video
   format and sizes, script, sound, cut, drafts) is a card with the
   recommended option first.
 - **One prompt, every channel**: X thread, LinkedIn post or carousel,
@@ -112,6 +112,11 @@ Rendered from the specs in [`examples/`](examples) with placeholder branding.
 - **Sounds like you**: proven hook formulas filled with real facts from your
   project, never invented numbers. Each post uses a hook family the last one
   did not.
+- **You pick every title**: a titles board gives 3-4 options in different hook
+  styles (POV, before/after, proof first, versus, ranked, myth vs fact, build in
+  public and more) for the feed opener, poster, thumbnail, YouTube and Short
+  titles, first spoken line and on-screen text, each checked against its length
+  limit, before anything is rendered.
 - **Three posters, no designer**: a square (1:1) image for X, LinkedIn and the
   blog, a WhatsApp status (9:16) and a YouTube thumbnail (16:9, inset in a
   rounded-corner frame) from one `card.json`, in four house styles and four
@@ -160,7 +165,7 @@ Rendered from the specs in [`examples/`](examples) with placeholder branding.
 | 0. Strategy | Assigns a content pillar and picks the format (single post, ship post, carousel, video, repurpose) | pillar + format |
 | 1. Gather context | Reads the README, changelog, package metadata, git log and past posts; finds the product logo | audience, one thing to remember, proof |
 | 1a. Intake and brief | Choice cards for channels, poster style, video platforms and length, kind of video, hero, goal; **you approve the brief** before anything is made | `brief.json`, `brief.md` |
-| 2. Write | 2-3 hooks for **you to pick**, then X thread, LinkedIn post, YouTube metadata, blog and script; runs the AI-tell checker until `OK` | `posts.json` |
+| 2. Write | 2-3 hooks for **you to pick**, then a titles board for every title, then X thread, LinkedIn post, YouTube metadata, blog and script; runs the AI-tell checker until `OK` | `posts.json` |
 | 3. Posters | Renders 2-3 looks of the 1:1 social image for **you to pick**, then the 9:16 status (or 1:1 carousel slides + PDF); for YouTube, shows every thumbnail style and **asks you to pick one**, then renders the framed 16:9 thumbnail | `social.png`, `status.png`, `thumbnail.jpg` |
 | 4. Video | Format and sizes, script, sound and final cut, each **picked by you** on a card; animated comic render or your footage, then captions, reframe, logo and end card | `script.md`, `.mp4`, `.srt` |
 | 5. Blog | Long-form article on Wix as an unpublished draft | Wix draft post |
@@ -242,7 +247,7 @@ platforms get a video and how long it should be (15 s to 5 min), the kind of
 video, the hero and the goal. `brief.py` turns the answers into a brief that
 lists every post, image and video cut; work starts when you approve it.
 
-After that, at each review point (the hook, the poster look, the
+After that, at each review point (the hook, every title on the titles board, the poster look, the
 thumbnail style, the video format and sizes, the script, the sound, the video
 cut, and creating the drafts) the skill shows the options and asks you on a
 choice card with its recommendation first, then waits for your pick.
@@ -319,6 +324,7 @@ python3 video_tools.py brand in.mp4 --end-card example.com/tool --handle @me
 python3 video_tools.py slideshow slide-*.png --size 9:16 --sec 3 --out carousel.mp4
 python3 video_tools.py cut final.mp4 --lengths 15,30,60
 python3 brief.py brief.json                        # intake answers -> brief.md
+python3 titles.py titles.json                      # titles board: every title option, checked
 python3 doctor.py                                  # prerequisites, with fixes
 python3 check_post.py posts.json                   # AI-tell linter, prints OK when clean
 python3 library.py scan                            # register new assets

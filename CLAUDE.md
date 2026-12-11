@@ -14,7 +14,7 @@ session on this machine. Others get changes with `git pull`.
 - `skill/scripts/` - `render_card.py` (posters, carousels), `check_post.py`
   (AI-tell linter), `library.py` (asset library), `cut_sheet.py` (character
   sheets), `animate.py` (animated comic videos, all sizes, teaser, contact
-  sheet, subtitles), `video_tools.py` (captions, reframe, brand, slideshow, cut), `brief.py` (intake brief), `doctor.py` (prerequisite
+  sheet, subtitles), `video_tools.py` (captions, reframe, brand, slideshow, cut), `brief.py` (intake brief), `titles.py` (titles board), `doctor.py` (prerequisite
   check), `sp_config.py` (where the personal config lives).
 - `skill/hooks/social_post_hint.py` - the UserPromptSubmit hook that reminds
   Claude to use the skill; `hooks/hooks.json` and `.claude-plugin/` package the
@@ -48,13 +48,15 @@ session on this machine. Others get changes with `git pull`.
 6. **The user decides at every review point.** `references/decisions.md`
    lists the intake questions (channels, poster style, video platforms,
    length, kind, hero, goal; summarised by `scripts/brief.py` into the brief)
-   and the points (brief, hook, visuals, thumbnail style, video format, sizes,
+   and the points (brief, hook, titles board, visuals, thumbnail style, video format, sizes,
    script, sound, cut, drafts); SKILL.md marks each with **[card N]** and asks
    with AskUserQuestion, recommended option first. A new decision goes into
    both, and the `Decisions` test. For the thumbnail, step 3a renders
    `--thumbnail-options` before the card. A new thumbnail style goes into `THUMB_STYLES` in
    `render_card.py`, the table in `references/card-design.md`, and an example
-   key so the preview shows it.
+   key so the preview shows it. A new hook style or title slot goes into
+   `FAMILIES`/`SLOTS` in `scripts/titles.py` and the tables in
+   `references/hooks.md` (the `Hooks` test checks they match).
 7. **Triggering.** The SKILL.md description lists the trigger phrases and
    says to use the skill even when it is not named; keep it under 1024
    characters (the `Triggering` test). `install.py` adds a marked standing-rule

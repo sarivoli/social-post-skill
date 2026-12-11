@@ -51,7 +51,8 @@ class CheckPost(TempHome):
         r = run("check_post.py", EXAMPLES / "posts-bad.json", env=self.env)
         self.assertEqual(r.returncode, 1)
         for tell in ("emoji", "dash", "seamless", "contrast reveal", "negation list",
-                     "colon reveal", "engagement bait", "broetry"):
+                     "colon reveal", "engagement bait", "broetry", "you won't believe",
+                     "hooks.thumbnail: 8 words", "unknown hook style 'hype'"):
             self.assertIn(tell, r.stdout, f"checker missed: {tell}\n{r.stdout}")
 
     def test_x_length_limit(self):
@@ -437,7 +438,86 @@ class Installer(unittest.TestCase):
         self.assertNotIn("social_post_hint", self.settings.read_text())
 
 
+class Hooks(TempHome):
+    def setUp(self):
+        super().setUp()
+        sys.path.insert(0, str(SCRIPTS))
+        import titles
+        self.titles = titles
+        self.doc = (SKILL / "references" / "hooks.md").read_text()
+
+    def test_every_style_and_slot_is_documented(self):
+        for fid, f in self.titles.FAMILIES.items():
+            self.assertIn(f"`{fid}`", self.doc, fid)
+            self.assertIn(f["label"], self.doc, fid)
+            for slot in f["slots"]:
+                self.assertIn(slot, self.titles.SLOTS, f"{fid} names unknown slot {slot}")
+        for slot in self.titles.SLOTS:
+            self.assertIn(f"| `{slot}` |", self.doc, slot)
+        self.assertGreaterEqual(len(self.titles.FAMILIES), 15)
+        self.assertIn("Trend watch", self.doc)
+        self.assertRegex(self.doc, r"Last reviewed: \d{4}-\d{2}")
+
+    def test_board_marks_options_and_writes_markdown(self):
+        board = self.tmp / "titles.json"
+        board.write_text(json.dumps({
+            "thumbnail": [{"text": "5 repos, 1 ticket", "family": "proof-first"},
+                          {"text": "You won't believe how fast this new tool is", "family": "curiosity"}],
+            "overlay": [{"text": "POV: forty Jira comments", "family": "pov"},
+                        {"text": "Before: two days. After: one afternoon.", "family": "before-after"}]}))
+        r = run("titles.py", board, env=self.env)
+        self.assertEqual(r.returncode, 1, r.stdout)
+        md = (self.tmp / "titles-board.md").read_text()
+        self.assertIn("| 1 | 5 repos, 1 ticket | Proof first | OK |", md)
+        self.assertIn("ERROR", md)
+        self.assertIn("On-screen text", md)
+
+    def test_board_needs_two_to_four_options(self):
+        board = self.tmp / "titles.json"
+        board.write_text(json.dumps({"poster": [{"text": "Ship it", "family": "pattern-break"}]}))
+        r = run("titles.py", board, env=self.env)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("give 2-4", (self.tmp / "titles-board.md").read_text())
+
+    def test_example_board_is_clean_and_picks_are_recorded(self):
+        board = self.tmp / "titles.json"
+        shutil.copy(EXAMPLES / "titles.json", board)
+        self.assertEqual(run("titles.py", board, env=self.env).returncode, 0)
+        posts = self.tmp / "posts.json"
+        shutil.copy(EXAMPLES / "posts-good.json", posts)
+        r = run("titles.py", board, "--pick", "poster=2", "thumbnail=3", "--into", posts, env=self.env)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        hooks = json.loads(posts.read_text())["hooks"]
+        self.assertEqual(hooks["poster"], {"text": "Five repos. One ticket.", "family": "proof-first"})
+        self.assertEqual(hooks["thumbnail"]["family"], "pattern-break")
+        r = run("titles.py", board, "--pick", "poster=9", "--into", posts, env=self.env)
+        self.assertNotEqual(r.returncode, 0)
+
+    def test_checker_warns_when_one_style_dominates(self):
+        p = self.tmp / "p.json"
+        p.write_text(json.dumps({"hooks": {s: {"text": "Five repos, one ticket", "family": "proof-first"}
+                                           for s in ("poster", "carousel_cover", "overlay")}}))
+        r = run("check_post.py", p, env=self.env)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("mix styles", r.stdout)
+
+    def test_unknown_slot_is_an_error(self):
+        p = self.tmp / "p.json"
+        p.write_text(json.dumps({"hooks": {"banner": {"text": "Ship it", "family": "pattern-break"}}}))
+        r = run("check_post.py", p, env=self.env)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("unknown title slot", r.stdout)
+
+
 class Decisions(unittest.TestCase):
+    def test_titles_board_card_is_documented_and_asked(self):
+        doc = (SKILL / "references" / "decisions.md").read_text()
+        skill = (SKILL / "SKILL.md").read_text()
+        self.assertIn("| 1b | **Titles board** |", doc)
+        self.assertIn("[card 1b]", skill)
+        self.assertIn("references/hooks.md", skill)
+        self.assertIn("titles.py", skill)
+
     POINTS = ("Brief", "Hook and copy", "Visuals", "Thumbnail style", "Video format", "Sizes", "Script",
               "Voice and music", "Video cut", "Drafts")
 

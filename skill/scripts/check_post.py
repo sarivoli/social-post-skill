@@ -9,11 +9,13 @@ posts.json shape:
   "linkedin": {"text": "..."},
   "youtube":  {"title": "...", "description": "...", "tags": ["...", ...], "categoryId": "28"},
   "blog":     {"title": "...", "text": "..."},                      # optional
-  "video":    {"voiceover": ["line", ...], "overlays": ["text", ...]} # optional
+  "video":    {"voiceover": ["line", ...], "overlays": ["text", ...]}, # optional
+  "hooks":    {"poster": {"text": "...", "family": "before-after"}, ...}  # picked on the titles board
 }
 
 Fails (exit 1) on: emojis or decorative symbols, unicode bold/italic letters,
-em dashes, stock AI phrases, and platform limits. Warnings do not fail.
+em dashes, stock AI phrases, platform limits, and title slots over their limits
+or with an unknown hook style (see titles.py). Warnings do not fail.
 """
 import json
 import re
@@ -39,7 +41,8 @@ BANNED = [
     "additionally,", "whether you're", "look no further", "stay tuned", "the future of", "a new era",
     "ultimate", "boost your productivity", "streamline", "pivotal", "realm", "plethora", "myriad",
     "say goodbye to", "reimagined", "re-imagined", "unlock the power", "let that sink in",
-    "read that again", "i'll be honest", "i will be honest", "i'm not ashamed to admit",
+    "read that again", "you won't believe", "you will not believe", "this changes everything",
+    "nobody is talking about this", "wait for it", "watch till the end", "i'll be honest", "i will be honest", "i'm not ashamed to admit",
 ]
 
 # structural AI tells: (regex, message, severity)
@@ -159,6 +162,12 @@ def main():
         scan(f"video.overlay[{i}]", line)
         if len(line.split()) > 10:
             warnings.append(f"video.overlay[{i}]: {len(line.split())} words; 2 lines x 3-5 words max")
+
+    if posts.get("hooks"):
+        import titles  # same folder; it scans with its own copy of this module
+        e, w = titles.check_hooks(posts["hooks"])
+        errors.extend(e)
+        warnings.extend(w)
 
     for w in warnings:
         print("WARN ", w)

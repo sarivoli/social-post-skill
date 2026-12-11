@@ -42,7 +42,9 @@ Match the family to the post: release or tool news -> curiosity or value;
 lessons and postmortems -> story; opinions about AI or process -> contrarian.
 Rotate families across posts for the same project (record the family used in
 `posts.json` -> `"hook_family"`). More hooks and full templates:
-`references/post-templates.md`.
+`references/post-templates.md`. Every title in the package (poster, thumbnail,
+video titles, first spoken line) comes from the eleven extra styles and the
+titles board in `references/hooks.md`.
 
 ## Body
 
@@ -73,6 +75,9 @@ Rotate families across posts for the same project (record the family used in
 **Social tells**
 - **Broetry:** one short sentence per line, every line, for the whole post.
 - **Engagement bait:** "Agree?" "Thoughts?" "Let that sink in." "Read that again."
+- **Clickbait titles:** "You won't believe...", "This changes everything",
+  "Nobody is talking about this", "Wait for it", "Watch till the end". A title
+  promises what the post delivers, in concrete words (`references/hooks.md`).
 - **Manufactured vulnerability:** "I'll be honest, I was terrified..." with no
   real story behind it.
 - **Emoji as bullets** (and emojis anywhere, per the house rule), icon

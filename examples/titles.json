@@ -1,0 +1,22 @@
+{
+  "feed": [
+    {"text": "One Jira ticket touched five repos last month. The code took an afternoon; the rest took two days.", "family": "proof-first"},
+    {"text": "Writing the code was never the slow part of a ticket for me.", "family": "curiosity"},
+    {"text": "What nobody says about multi-repo tickets: the reading takes longer than the code.", "family": "nobody-tells"}
+  ],
+  "poster": [
+    {"text": "Two days to one afternoon", "family": "before-after"},
+    {"text": "Five repos. One ticket.", "family": "proof-first"},
+    {"text": "Stop reading forty comments", "family": "pattern-break"}
+  ],
+  "thumbnail": [
+    {"text": "Days to hours", "family": "before-after"},
+    {"text": "5 repos, 1 ticket", "family": "proof-first"},
+    {"text": "Stop.", "family": "pattern-break"}
+  ],
+  "youtube_title": [
+    {"text": "Jira ticket to merge request with an AI agent", "family": "value"},
+    {"text": "I tested an AI agent on a five-repo Jira ticket", "family": "tested"},
+    {"text": "Why does one Jira ticket take two days?", "family": "question"}
+  ]
+}

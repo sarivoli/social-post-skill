@@ -81,6 +81,7 @@ so the next intake can recommend from it.
 |---|---|---|---|---|
 | 0 | **Brief** | "Start with this brief?" | `brief.md` from the intake (above) | Start / change channels / change the look / change the video |
 | 1 | **Hook and copy** | "Which hook should lead?" | 2-3 opening lines from different hook families, each filled with a real fact | one option per hook; then the full copy is written from the pick |
+| 1b | **Titles board** | one question per title: "Which poster punchline?", "Which thumbnail text?", ... | `titles-board.md` from `scripts/titles.py` (3-4 options per title, OK / WARN marks; `references/hooks.md`) | one option per hook style, recommended first; up to 4 titles per call |
 | 2 | **Visuals** | "Which poster look?" | `social.png` in 2-3 compositions or heroes (Dev / Maya, pose) | one option per render |
 | 3 | **Thumbnail style** | "Which style for the YouTube thumbnail?" | `thumbnail-options.png` (SKILL.md step 3a) | up to 4 rendered styles |
 | 4 | **Video format** | "Which video?" | the matching rows of the format table (`video-formats.md`) | Short / trailer / explainer / teaser / slideshow / none |

@@ -29,7 +29,8 @@ publishes manually. You never publish, schedule or queue.
    photo. **Every video carries the logo.**
 4. **All links and references in the body.** Never a first comment, "link in
    comments" or "link in bio".
-5. **The user decides at every review point.** The intake brief, hook, visuals,
+5. **The user decides at every review point.** The intake brief, hook, every
+   title (the titles board), visuals,
    thumbnail style, video format, sizes, script, voice and music, video cut and
    the drafts are each a **choice card**: show the options, ask with the
    **AskUserQuestion** tool (recommended option first), and wait for the
@@ -103,6 +104,14 @@ project's last post, each filled with a real fact, and let the user pick
   made-for-kids, video type (`channels.md`, `video.md`).
 - **Blog** (step 5) and **video script** (step 4) when part of the package.
 
+**Titles board [card 1b]:** before anything is rendered, every title the
+package needs (feed opener, poster punchline, thumbnail text, YouTube and Short
+titles, first spoken line, on-screen text, carousel cover, blog headline) gets
+3-4 options in different hook styles. Read `references/hooks.md`, write
+`titles.json`, run `scripts/titles.py titles.json`, show `titles-board.md`, ask
+one question per title, and record the picks with `titles.py --pick ... --into
+posts.json`. The picks are the titles every later step uses.
+
 Save to `posts.json` (shape in `scripts/check_post.py`; include `pillar`,
 `hook_family`, and `blog`/`video` sections when present) and run
 `python3 ~/.claude/skills/social-post/scripts/check_post.py posts.json`.
@@ -111,7 +120,8 @@ Fix every ERROR; rewrite to clear warnings where sensible; re-run until `OK`.
 ### 3. Make the posters
 
 Read `references/card-design.md` and `references/characters.md`. The poster
-title is a punchline, not a description. Write `card.json` and render:
+title is the `poster` pick from the titles board (a punchline, not a
+description); the thumbnail headline is the `thumbnail` pick. Write `card.json` and render:
 
 ```bash
 python3 ~/.claude/skills/social-post/scripts/render_card.py card.json --all
